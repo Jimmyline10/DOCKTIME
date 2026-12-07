@@ -1,0 +1,20 @@
+<!-- Supabase → Authentication → Email Templates → "Reset Password"
+     Asunto sugerido: Código para restablecer su contraseña · DockTime -->
+<div style="background:#050a15;padding:32px 0;font-family:Segoe UI,Arial,sans-serif">
+  <table align="center" width="520" cellpadding="0" cellspacing="0" style="background:#0b1528;border:1px solid #1a2a4a;border-radius:14px">
+    <tr><td style="padding:28px 32px;border-bottom:1px solid #1a2a4a">
+      <span style="font-size:20px;font-weight:900;color:#fff">DOCK</span><span style="font-size:20px;font-weight:900;color:#34d37f">TIME</span>
+      <div style="font-size:11px;letter-spacing:2px;color:#8a9bb8;text-transform:uppercase">Gestión de recepción</div>
+    </td></tr>
+    <tr><td style="padding:32px">
+      <p style="color:#e6edf7;font-size:16px;font-weight:700;margin:0 0 8px">Restablecimiento de contraseña</p>
+      <p style="color:#8a9bb8;font-size:14px;line-height:1.6;margin:0 0 24px">
+        Recibimos una solicitud para restablecer la contraseña de su cuenta. Ingrese el siguiente código en el portal:
+      </p>
+      <div style="text-align:center;background:#08101f;border:1px solid #16b364;border-radius:10px;padding:18px;font-size:32px;font-weight:800;letter-spacing:10px;color:#fff;font-family:Consolas,monospace">{{ .Token }}</div>
+      <p style="color:#8a9bb8;font-size:12px;line-height:1.6;margin:24px 0 0">
+        El código expira en 1 hora. Si usted no solicitó este cambio, ignore este correo: su contraseña actual seguirá siendo válida.
+      </p>
+    </td></tr>
+  </table>
+</div>

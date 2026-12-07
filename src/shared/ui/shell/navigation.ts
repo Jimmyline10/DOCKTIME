@@ -1,0 +1,33 @@
+import type { Role } from "@/modules/auth/domain/user";
+
+export type NavIcon = "dashboard" | "calendar" | "list" | "building" | "users" | "settings" | "profile";
+
+export interface NavItem {
+  href: string;
+  label: string;
+  icon: NavIcon;
+  roles: Role[];
+  section: "operacion" | "administracion" | "cuenta";
+}
+
+/** Menú declarativo: agregar una opción no requiere modificar componentes (OCP). */
+export const NAV_ITEMS: NavItem[] = [
+  { href: "/panel", label: "Panel principal", icon: "dashboard", roles: ["admin", "operator", "supplier"], section: "operacion" },
+  { href: "/agenda", label: "Agenda", icon: "calendar", roles: ["admin", "operator", "supplier"], section: "operacion" },
+  { href: "/citas", label: "Citas", icon: "list", roles: ["admin", "operator"], section: "operacion" },
+  { href: "/citas", label: "Mis citas", icon: "list", roles: ["supplier"], section: "operacion" },
+  { href: "/proveedores", label: "Proveedores", icon: "building", roles: ["admin", "operator"], section: "administracion" },
+  { href: "/usuarios", label: "Usuarios", icon: "users", roles: ["admin"], section: "administracion" },
+  { href: "/configuracion", label: "Configuración", icon: "settings", roles: ["admin"], section: "administracion" },
+  { href: "/perfil", label: "Mi perfil", icon: "profile", roles: ["admin", "operator", "supplier"], section: "cuenta" },
+];
+
+export const SECTION_LABEL = {
+  operacion: "Operación",
+  administracion: "Administración",
+  cuenta: "Cuenta",
+} as const;
+
+export function navFor(role: Role) {
+  return NAV_ITEMS.filter((i) => i.roles.includes(role));
+}
