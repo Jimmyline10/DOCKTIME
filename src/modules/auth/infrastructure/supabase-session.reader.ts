@@ -17,15 +17,15 @@ export class SupabaseSessionReader implements SessionReader {
   constructor(private readonly sb: SupabaseServerClient) {}
 
   async currentUser(): Promise<SessionUser | null> {
-    const {
-      data: { user },
-    } = await this.sb.auth.getUser();
-    if (!user) return null;
+    // JWT verificado (localmente con llaves asimétricas; si no, contra Auth).
+    const { data: auth } = await this.sb.auth.getClaims();
+    const userId = auth?.claims?.sub;
+    if (!userId) return null;
 
     const { data } = await this.sb
       .from("profiles")
       .select("id, email, full_name, phone, position, role, status, company:companies(id, ruc, business_name, status)")
-      .eq("id", user.id)
+      .eq("id", userId)
       .maybeSingle<ProfileRow>();
 
     if (!data) return null;
