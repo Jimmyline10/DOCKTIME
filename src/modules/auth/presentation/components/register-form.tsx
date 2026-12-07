@@ -19,11 +19,9 @@ const RULES = [
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <fieldset className="space-y-4">
-      <legend className="mb-1 flex items-center gap-2.5">
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-500/15 text-xs font-bold text-brand-300 ring-1 ring-brand-500/30">
-          {n}
-        </span>
-        <span className="text-xs font-bold uppercase tracking-[0.1em] text-slate-200">{title}</span>
+      <legend className="mb-1 flex w-full items-center gap-2.5 border-b border-slate-200 pb-2">
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-[11px] font-semibold text-white">{n}</span>
+        <span className="text-sm font-semibold text-slate-900">{title}</span>
       </legend>
       {children}
     </fieldset>
@@ -39,17 +37,17 @@ export function RegisterForm() {
   if (state?.ok) {
     return (
       <div className="text-center">
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500/15 text-brand-400 ring-1 ring-brand-500/30">
-          <MailCheck className="h-7 w-7" />
+        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+          <MailCheck className="h-6 w-6" />
         </div>
-        <h3 className="text-lg font-extrabold uppercase tracking-wide text-white">Registro recibido</h3>
-        <p className="mt-2 text-sm text-slate-400">
+        <h3 className="text-lg font-semibold text-slate-900">Registro recibido</h3>
+        <p className="mt-2 text-sm text-slate-500">
           Enviamos un enlace de confirmación a su correo. Confírmelo para activar el acceso de su empresa.
         </p>
         <p className="mt-3 text-xs text-slate-500">
           Si su empresa ya estaba registrada por otro usuario, su cuenta quedará pendiente de aprobación por el administrador.
         </p>
-        <Link href="/login" className="mt-6 inline-block text-sm font-semibold text-brand-400 hover:text-brand-300">
+        <Link href="/login" className="mt-6 inline-block text-sm font-medium text-brand-600 hover:text-brand-700 hover:underline">
           Volver al inicio de sesión
         </Link>
       </div>
@@ -135,8 +133,8 @@ export function RegisterForm() {
               <li
                 key={r.label}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wide ring-1",
-                  passed ? "bg-brand-500/10 text-brand-300 ring-brand-500/30" : "bg-ink-800 text-slate-500 ring-ink-600",
+                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset transition-colors",
+                  passed ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20" : "bg-slate-50 text-slate-500 ring-slate-300",
                 )}
               >
                 <Check className="h-3 w-3" /> {r.label}
@@ -147,13 +145,13 @@ export function RegisterForm() {
       </Section>
 
       <div>
-        <label className="flex items-start gap-3 text-sm text-slate-400">
-          <input type="checkbox" name="acceptTerms" className="mt-0.5 h-4 w-4 rounded border-ink-500 bg-ink-800 accent-[var(--color-brand-500)]" />
+        <label className="flex items-start gap-3 text-[13px] text-slate-600">
+          <input type="checkbox" name="acceptTerms" className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[var(--color-brand-600)]" />
           <span>
             Declaro que represento a la empresa indicada y acepto las políticas de uso y tratamiento de datos del portal.
           </span>
         </label>
-        {fe?.acceptTerms && <p className="mt-1 text-xs text-red-400">{fe.acceptTerms}</p>}
+        {fe?.acceptTerms && <p className="mt-1 text-xs text-red-600">{fe.acceptTerms}</p>}
       </div>
 
       <SubmitButton size="lg" className="w-full">

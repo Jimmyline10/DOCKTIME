@@ -41,7 +41,7 @@ function ToggleActive({ entity, id, active }: { entity: "docks" | "time_slots" |
       onClick={() => submit(() => toggleCatalogAction(entity, id, !active), active ? "Desactivado" : "Activado")}
       className={cn(
         "relative inline-flex h-5 w-9 items-center rounded-full transition disabled:opacity-50",
-        active ? "bg-brand-500" : "bg-ink-600",
+        active ? "bg-brand-600" : "bg-slate-300",
       )}
       aria-label={active ? "Desactivar" : "Activar"}
     >
@@ -61,7 +61,7 @@ export function DocksEditor({ docks }: { docks: Dock[] }) {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <Table>
         <thead>
           <tr>
@@ -76,9 +76,9 @@ export function DocksEditor({ docks }: { docks: Dock[] }) {
         <tbody>
           {docks.map((d) => (
             <tr key={d.id}>
-              <Td className="font-mono font-bold text-white">{d.code}</Td>
-              <Td className="font-semibold uppercase">{d.name}</Td>
-              <Td className="text-xs">{d.description ?? "—"}</Td>
+              <Td className="font-mono font-semibold text-slate-900">{d.code}</Td>
+              <Td className="font-medium text-slate-900">{d.name}</Td>
+              <Td className="text-slate-500">{d.description ?? "—"}</Td>
               <Td className="text-center tabular-nums">{d.sortOrder}</Td>
               <Td>
                 <ToggleActive entity="docks" id={d.id} active={d.isActive} />
@@ -92,8 +92,8 @@ export function DocksEditor({ docks }: { docks: Dock[] }) {
           ))}
         </tbody>
       </Table>
-      <div className="rounded-xl border border-ink-700 bg-ink-900/50 p-5">
-        <p className="mb-4 text-xs font-bold uppercase tracking-wide text-slate-200">{editing ? `Editar ${editing.code}` : "Nuevo espacio"}</p>
+      <div className="h-fit rounded-md border border-slate-200 bg-slate-50/60 p-5">
+        <p className="mb-4 text-sm font-semibold text-slate-900">{editing ? `Editar ${editing.code}` : "Nuevo espacio"}</p>
         <div className="space-y-4">
           <div className="grid grid-cols-[100px_1fr] gap-3">
             <Field label="Código" required error={errors.code}>
@@ -139,7 +139,7 @@ export function TimeSlotsEditor({ slots }: { slots: TimeSlot[] }) {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <Table>
         <thead>
           <tr>
@@ -152,7 +152,7 @@ export function TimeSlotsEditor({ slots }: { slots: TimeSlot[] }) {
         <tbody>
           {slots.map((s) => (
             <tr key={s.id}>
-              <Td className="font-mono font-bold text-white">{formatTime(s.startTime)}</Td>
+              <Td className="font-mono font-semibold text-slate-900">{formatTime(s.startTime)}</Td>
               <Td className="font-mono">{formatTime(s.endTime)}</Td>
               <Td>
                 <ToggleActive entity="time_slots" id={s.id} active={s.isActive} />
@@ -166,8 +166,8 @@ export function TimeSlotsEditor({ slots }: { slots: TimeSlot[] }) {
           ))}
         </tbody>
       </Table>
-      <div className="rounded-xl border border-ink-700 bg-ink-900/50 p-5">
-        <p className="mb-4 text-xs font-bold uppercase tracking-wide text-slate-200">{editing ? "Editar horario" : "Nuevo horario"}</p>
+      <div className="h-fit rounded-md border border-slate-200 bg-slate-50/60 p-5">
+        <p className="mb-4 text-sm font-semibold text-slate-900">{editing ? "Editar horario" : "Nuevo horario"}</p>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <Field label="Inicio" required error={errors.startTime}>
@@ -213,8 +213,8 @@ export function CategoriesEditor({ categories }: { categories: Category[] }) {
       </div>
       <div className="flex flex-wrap gap-3">
         {categories.map((c) => (
-          <div key={c.id} className="flex items-center gap-3 rounded-lg border border-ink-600 bg-ink-900/60 px-3 py-2">
-            <span className={cn("text-xs font-bold uppercase tracking-wide", c.isActive ? "text-slate-100" : "text-slate-500 line-through")}>{c.name}</span>
+          <div key={c.id} className="flex items-center gap-3 rounded-md border border-slate-200 bg-white px-3 py-2 shadow-[var(--shadow-xs)]">
+            <span className={cn("text-[13px] font-medium", c.isActive ? "text-slate-900" : "text-slate-400 line-through")}>{c.name}</span>
             <ToggleActive entity="categories" id={c.id} active={c.isActive} />
           </div>
         ))}
@@ -242,7 +242,7 @@ export function SettingsEditor({ settings }: { settings: OperationSettings }) {
   return (
     <div className="max-w-3xl space-y-7">
       <div>
-        <p className="label-caps mb-3">Días laborables de recepción</p>
+        <p className="mb-2 text-[13px] font-medium text-slate-700">Días laborables de recepción</p>
         <div className="flex flex-wrap gap-2">
           {[1, 2, 3, 4, 5, 6, 7].map((d) => {
             const on = days.includes(d);
@@ -252,8 +252,8 @@ export function SettingsEditor({ settings }: { settings: OperationSettings }) {
                 type="button"
                 onClick={() => setDays(on ? days.filter((x) => x !== d) : [...days, d])}
                 className={cn(
-                  "rounded-lg border px-4 py-2 text-xs font-bold uppercase tracking-wide transition",
-                  on ? "border-brand-500/60 bg-brand-500/15 text-brand-200" : "border-ink-600 text-slate-500 hover:text-slate-300",
+                  "rounded-md border px-3.5 py-1.5 text-[13px] font-medium transition",
+                  on ? "border-brand-600 bg-brand-600 text-white" : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50",
                 )}
               >
                 {WEEKDAY_LABELS[d]}
@@ -261,7 +261,7 @@ export function SettingsEditor({ settings }: { settings: OperationSettings }) {
             );
           })}
         </div>
-        {errors.workingDays && <p className="mt-1 text-xs text-red-400">{errors.workingDays}</p>}
+        {errors.workingDays && <p className="mt-1 text-xs text-red-600">{errors.workingDays}</p>}
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         {fields.map((f) => (

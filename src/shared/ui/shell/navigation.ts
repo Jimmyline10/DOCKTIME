@@ -31,3 +31,16 @@ export const SECTION_LABEL = {
 export function navFor(role: Role) {
   return NAV_ITEMS.filter((i) => i.roles.includes(role));
 }
+
+export function isActivePath(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Migas de pan derivadas del menú: [sección, página, (detalle)]. */
+export function breadcrumbFor(pathname: string, role: Role): string[] {
+  const item = navFor(role).find((i) => isActivePath(pathname, i.href));
+  if (!item) return [];
+  const crumbs: string[] = [SECTION_LABEL[item.section], item.label];
+  if (pathname !== item.href && item.href === "/citas") crumbs.push("Detalle");
+  return crumbs;
+}

@@ -9,7 +9,7 @@ export function AppointmentsTable({ items, showCompany }: { items: Appointment[]
   if (items.length === 0) {
     return (
       <EmptyState
-        icon={<ClipboardList className="h-6 w-6" />}
+        icon={<ClipboardList className="h-5 w-5" />}
         title="Sin citas registradas"
         description="No se encontraron citas con los filtros seleccionados."
       />
@@ -22,36 +22,38 @@ export function AppointmentsTable({ items, showCompany }: { items: Appointment[]
           <Th>Código</Th>
           <Th>Fecha</Th>
           <Th>Horario</Th>
-          <Th>Espacio</Th>
+          <Th>Andén</Th>
           {showCompany && <Th>Proveedor</Th>}
           <Th>Placa</Th>
           <Th>Conductor</Th>
           <Th className="text-right">Pallets</Th>
           <Th>Estado</Th>
-          <Th />
+          <Th className="w-10" />
         </tr>
       </thead>
       <tbody>
         {items.map((a) => (
-          <tr key={a.id} className="transition hover:bg-ink-800/50">
-            <Td className="font-mono text-xs font-bold text-white">{a.code}</Td>
-            <Td className="tabular-nums">{formatShortDate(a.slotDate)}</Td>
-            <Td className="font-mono text-xs tabular-nums">
+          <tr key={a.id} className="transition-colors hover:bg-slate-50">
+            <Td>
+              <Link href={`/citas/${a.id}`} className="font-mono text-xs font-semibold text-brand-600 hover:underline">
+                {a.code}
+              </Link>
+            </Td>
+            <Td className="whitespace-nowrap tabular-nums">{formatShortDate(a.slotDate)}</Td>
+            <Td className="whitespace-nowrap tabular-nums">
               {formatTime(a.startTime)} – {formatTime(a.endTime)}
             </Td>
-            <Td className="text-xs font-semibold uppercase">{a.dockName}</Td>
+            <Td className="whitespace-nowrap">{a.dockName}</Td>
             {showCompany && (
               <Td>
-                <p className="max-w-[220px] truncate text-xs font-bold uppercase text-slate-100">{a.companyName}</p>
-                <p className="text-[11px] text-slate-500">RUC {a.companyRuc}</p>
+                <p className="max-w-[240px] truncate font-medium text-slate-900">{a.companyName}</p>
+                <p className="text-xs text-slate-500">RUC {a.companyRuc}</p>
               </Td>
             )}
             <Td>
-              <span className="rounded bg-ink-750 px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-slate-100 ring-1 ring-ink-600">
-                {a.vehiclePlate}
-              </span>
+              <span className="rounded border border-slate-300 bg-slate-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-slate-800">{a.vehiclePlate}</span>
             </Td>
-            <Td className="max-w-[180px] truncate text-xs uppercase">{a.driverName}</Td>
+            <Td className="max-w-[200px] truncate">{a.driverName}</Td>
             <Td className="text-right tabular-nums">{a.palletsQty ?? "—"}</Td>
             <Td>
               <StatusBadge status={a.status} />
@@ -59,9 +61,10 @@ export function AppointmentsTable({ items, showCompany }: { items: Appointment[]
             <Td className="text-right">
               <Link
                 href={`/citas/${a.id}`}
-                className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-accent-400 hover:text-accent-300"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label={`Ver cita ${a.code}`}
               >
-                Ver <ChevronRight className="h-3.5 w-3.5" />
+                <ChevronRight className="h-4 w-4" />
               </Link>
             </Td>
           </tr>

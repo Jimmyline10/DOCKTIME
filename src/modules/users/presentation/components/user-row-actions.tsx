@@ -50,7 +50,7 @@ export function UserRoleSelect({ id, role, disabled }: { id: string; role: Role;
           }
         });
       }}
-      className="h-8 rounded-md border border-ink-600 bg-ink-900 px-2 text-xs font-semibold uppercase text-slate-200 disabled:opacity-50 [&>option]:bg-ink-850"
+      className="h-8 rounded-md border border-slate-300 bg-white px-2 text-[13px] text-slate-700 shadow-[var(--shadow-xs)] focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-500/15 disabled:bg-slate-50 disabled:text-slate-500"
     >
       {ROLES.map((r) => (
         <option key={r} value={r}>

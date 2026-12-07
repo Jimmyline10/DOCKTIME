@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Mail } from "lucide-react";
-import { Field, Input } from "@/shared/ui/form";
+import { Field, Input, Label } from "@/shared/ui/form";
 import { Alert } from "@/shared/ui/primitives";
 import { signInAction, type FormState } from "../actions";
 import { PasswordInput } from "./password-input";
@@ -27,19 +27,24 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
           defaultValue={state?.values?.email}
           icon={<Mail className="h-4 w-4" />}
           invalid={!!fe?.email}
+          className="h-10"
           required
         />
       </Field>
-      <Field label="Contraseña" htmlFor="password" error={fe?.password}>
-        <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="••••••••" invalid={!!fe?.password} required />
-      </Field>
-      <div className="flex justify-end">
-        <Link href="/recuperar" className="text-xs font-semibold uppercase tracking-wide text-accent-400 hover:text-accent-300">
-          ¿Olvidó su contraseña?
-        </Link>
+      <div>
+        <div className="mb-1.5 flex items-center justify-between">
+          <Label htmlFor="password" className="!mb-0">
+            Contraseña
+          </Label>
+          <Link href="/recuperar" className="text-[13px] font-medium text-brand-600 hover:text-brand-700 hover:underline">
+            ¿Olvidó su contraseña?
+          </Link>
+        </div>
+        <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Ingrese su contraseña" invalid={!!fe?.password} className="h-10" required />
+        {fe?.password && <p className="mt-1 text-xs text-red-600">{fe.password}</p>}
       </div>
       <SubmitButton size="lg" className="w-full">
-        Ingresar al sistema
+        Ingresar
       </SubmitButton>
     </form>
   );

@@ -6,17 +6,16 @@ export const metadata: Metadata = { title: "Registro de proveedor" };
 
 export default function RegisterPage() {
   return (
-    <div className="surface animate-scale-in p-8 lg:-mx-16">
-      <p className="label-caps text-brand-400">Portal de proveedores</p>
-      <h2 className="mt-1 text-2xl font-extrabold uppercase tracking-wide text-white">Registro de empresa</h2>
-      <p className="mb-7 mt-1 text-sm text-slate-400">Complete los datos de su empresa y del usuario responsable de las citas.</p>
+    <div className="auth-wide animate-fade-in">
+      <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Registro de empresa proveedora</h2>
+      <p className="mb-8 mt-1.5 text-sm text-slate-500">Complete los datos de su empresa y del usuario responsable de las citas.</p>
       <RegisterForm />
-      <div className="mt-7 border-t border-ink-700 pt-6 text-center text-sm text-slate-400">
+      <p className="mt-8 border-t border-slate-200 pt-6 text-center text-[13px] text-slate-500">
         ¿Ya tiene una cuenta?{" "}
-        <Link href="/login" className="font-semibold text-brand-400 hover:text-brand-300">
+        <Link href="/login" className="font-medium text-brand-600 hover:text-brand-700 hover:underline">
           Iniciar sesión
         </Link>
-      </div>
+      </p>
     </div>
   );
 }

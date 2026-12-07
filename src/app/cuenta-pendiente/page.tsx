@@ -15,24 +15,22 @@ export default async function PendingAccountPage() {
   const Icon = suspended ? ShieldAlert : Clock;
 
   return (
-    <div className="grid-bg flex min-h-dvh items-center justify-center p-6">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-canvas p-6">
+      <Logo className="mb-8" />
       <div className="surface w-full max-w-lg p-10 text-center">
-        <div className="mb-8 flex justify-center">
-          <Logo />
+        <div className={`mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full ${suspended ? "bg-red-50 text-red-600" : "bg-amber-50 text-amber-600"}`}>
+          <Icon className="h-6 w-6" />
         </div>
-        <div className={`mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl ring-1 ${suspended ? "bg-red-500/15 text-red-300 ring-red-500/30" : "bg-amber-500/15 text-amber-300 ring-amber-500/30"}`}>
-          <Icon className="h-7 w-7" />
-        </div>
-        <h1 className="text-xl font-extrabold uppercase tracking-wide text-white">
-          {suspended ? "Acceso suspendido" : "Cuenta pendiente de aprobación"}
-        </h1>
-        <p className="mt-3 text-sm text-slate-400">
+        <h1 className="text-lg font-semibold text-slate-900">{suspended ? "Acceso suspendido" : "Cuenta pendiente de aprobación"}</h1>
+        <p className="mt-2 text-sm text-slate-500">
           {suspended
             ? "El acceso de su usuario o empresa se encuentra suspendido. Comuníquese con el área de recepción."
             : `Su usuario fue vinculado a ${user.company?.businessName ?? "su empresa"}. Un administrador debe aprobar el acceso antes de que pueda programar citas.`}
         </p>
         <form action={signOutAction} className="mt-8">
-          <Button variant="outline">Cerrar sesión</Button>
+          <Button type="submit" variant="outline">
+            Cerrar sesión
+          </Button>
         </form>
       </div>
     </div>

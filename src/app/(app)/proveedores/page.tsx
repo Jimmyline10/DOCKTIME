@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Building2, Search, UserCheck } from "lucide-react";
+import { Building2, CheckCircle2, Search, UserCheck } from "lucide-react";
 import { ACCOUNT_STATUS_LABEL, isAdmin } from "@/modules/auth/domain/user";
 import { CompanyRowActions } from "@/modules/companies/presentation/components/company-row-actions";
 import { UserStatusActions } from "@/modules/users/presentation/components/user-row-actions";
@@ -25,18 +25,19 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PageHeader icon={<Building2 className="h-6 w-6" />} title="Proveedores" description="Empresas registradas en el portal y solicitudes de acceso." />
+      <PageHeader title="Proveedores" description="Empresas registradas en el portal y solicitudes de acceso pendientes." />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <StatCard label="Empresas registradas" value={list.length} tone="blue" icon={<Building2 className="h-5 w-5" />} />
-        <StatCard label="Habilitadas" value={active} tone="green" />
-        <StatCard label="Solicitudes pendientes" value={pending.length} tone="amber" icon={<UserCheck className="h-5 w-5" />} />
+      <div className="mb-5 grid gap-4 sm:grid-cols-3">
+        <StatCard label="Empresas registradas" value={list.length} tone="blue" icon={<Building2 />} />
+        <StatCard label="Empresas habilitadas" value={active} tone="green" icon={<CheckCircle2 />} />
+        <StatCard label="Solicitudes pendientes" value={pending.length} tone="amber" icon={<UserCheck />} hint={pending.length ? "Requieren revisión" : "Sin pendientes"} />
       </div>
 
       {pending.length > 0 && (
-        <Card className="mb-6 border-amber-500/30">
+        <Card className="mb-5 overflow-hidden border-amber-200">
           <CardHeader
-            icon={<UserCheck className="h-4 w-4" />}
+            className="bg-amber-50/60"
+            icon={<UserCheck className="h-4 w-4 text-amber-600" />}
             title="Usuarios pendientes de aprobación"
             subtitle="Usuarios que se registraron con el RUC de una empresa existente"
           />
@@ -52,17 +53,17 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Pr
             </thead>
             <tbody>
               {pending.map((u) => (
-                <tr key={u.id}>
+                <tr key={u.id} className="hover:bg-slate-50">
                   <Td>
-                    <p className="text-sm font-bold uppercase text-slate-100">{u.fullName}</p>
+                    <p className="font-medium text-slate-900">{u.fullName}</p>
                     <p className="text-xs text-slate-500">{u.email}</p>
                   </Td>
                   <Td>
-                    <p className="text-xs font-bold uppercase">{u.companyName}</p>
-                    <p className="text-[11px] text-slate-500">RUC {u.companyRuc}</p>
+                    <p className="font-medium text-slate-900">{u.companyName}</p>
+                    <p className="text-xs text-slate-500">RUC {u.companyRuc}</p>
                   </Td>
-                  <Td className="text-xs">{u.phone ?? "—"}</Td>
-                  <Td className="text-xs tabular-nums">{formatDateTime(u.createdAt)}</Td>
+                  <Td>{u.phone ?? "—"}</Td>
+                  <Td className="whitespace-nowrap tabular-nums">{formatDateTime(u.createdAt)}</Td>
                   <Td className="text-right">{admin && <UserStatusActions id={u.id} status={u.status} />}</Td>
                 </tr>
               ))}
@@ -71,13 +72,13 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Pr
         </Card>
       )}
 
-      <Card>
+      <Card className="overflow-hidden">
         <CardHeader
           title="Directorio de empresas"
           subtitle={`${list.length} resultado(s)`}
           actions={
             <form method="get" className="flex gap-2">
-              <Input name="q" defaultValue={q} placeholder="Razón social o RUC" icon={<Search className="h-4 w-4" />} className="w-64" />
+              <Input name="q" defaultValue={q} placeholder="Buscar por razón social o RUC" icon={<Search className="h-4 w-4" />} className="w-72" />
               <Button type="submit" variant="secondary">
                 Buscar
               </Button>
@@ -85,7 +86,7 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Pr
           }
         />
         {list.length === 0 ? (
-          <EmptyState icon={<Building2 className="h-6 w-6" />} title="Sin empresas" description="Aún no hay proveedores registrados." />
+          <EmptyState icon={<Building2 className="h-5 w-5" />} title="Sin empresas" description="Aún no hay proveedores registrados." />
         ) : (
           <Table>
             <thead>
@@ -93,28 +94,28 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Pr
                 <Th>Razón social</Th>
                 <Th>RUC</Th>
                 <Th>Contacto</Th>
-                <Th className="text-center">Usuarios</Th>
-                <Th className="text-center">Citas</Th>
+                <Th className="text-right">Usuarios</Th>
+                <Th className="text-right">Citas</Th>
                 <Th>Estado</Th>
-                <Th>Registro</Th>
+                <Th>Fecha de registro</Th>
                 <Th />
               </tr>
             </thead>
             <tbody>
               {list.map((c) => (
-                <tr key={c.id} className="hover:bg-ink-800/50">
+                <tr key={c.id} className="hover:bg-slate-50">
                   <Td>
-                    <p className="text-sm font-bold uppercase text-slate-100">{c.businessName}</p>
+                    <p className="font-medium text-slate-900">{c.businessName}</p>
                     {c.tradeName && <p className="text-xs text-slate-500">{c.tradeName}</p>}
                   </Td>
                   <Td className="font-mono text-xs">{c.ruc}</Td>
-                  <Td className="text-xs">{c.phone ?? c.address ?? "—"}</Td>
-                  <Td className="text-center tabular-nums">{c.usersCount}</Td>
-                  <Td className="text-center tabular-nums">{c.appointmentsCount}</Td>
+                  <Td>{c.phone ?? c.address ?? "—"}</Td>
+                  <Td className="text-right tabular-nums">{c.usersCount}</Td>
+                  <Td className="text-right tabular-nums">{c.appointmentsCount}</Td>
                   <Td>
                     <Badge tone={STATUS_TONE[c.status]}>{ACCOUNT_STATUS_LABEL[c.status]}</Badge>
                   </Td>
-                  <Td className="text-xs tabular-nums">{formatDateTime(c.createdAt)}</Td>
+                  <Td className="whitespace-nowrap tabular-nums">{formatDateTime(c.createdAt)}</Td>
                   <Td className="text-right">
                     <CompanyRowActions id={c.id} status={c.status} canEdit={admin} />
                   </Td>

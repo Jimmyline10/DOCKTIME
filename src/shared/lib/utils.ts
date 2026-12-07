@@ -18,3 +18,8 @@ export function initials(name: string): string {
     .map((p) => p[0]!.toUpperCase())
     .join("");
 }
+
+/** Primera letra en mayúscula ("martes 08 dic" → "Martes 08 dic"). */
+export function capitalize(text: string): string {
+  return text ? text[0]!.toUpperCase() + text.slice(1) : text;
+}

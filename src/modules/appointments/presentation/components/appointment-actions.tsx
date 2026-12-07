@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CheckCircle2, LogIn, PackageOpen, UserX, XCircle, type LucideIcon } from "lucide-react";
+import { cn } from "@/shared/lib/utils";
 import { Button, type ButtonProps } from "@/shared/ui/button";
 import { Field, Textarea } from "@/shared/ui/form";
 import { Modal } from "@/shared/ui/modal";
@@ -10,11 +11,11 @@ import { STATUS_META, STATUS_TRANSITIONS, type AppointmentStatus } from "../../d
 import { cancelOwnAppointmentAction, changeStatusAction } from "../actions";
 
 const ACTION_UI: Partial<Record<AppointmentStatus, { icon: LucideIcon; variant: ButtonProps["variant"] }>> = {
-  arrived: { icon: LogIn, variant: "accent" },
-  unloading: { icon: PackageOpen, variant: "secondary" },
+  arrived: { icon: LogIn, variant: "primary" },
+  unloading: { icon: PackageOpen, variant: "primary" },
   completed: { icon: CheckCircle2, variant: "primary" },
   no_show: { icon: UserX, variant: "outline" },
-  cancelled: { icon: XCircle, variant: "danger" },
+  cancelled: { icon: XCircle, variant: "outline" },
 };
 
 const NEEDS_NOTE: AppointmentStatus[] = ["cancelled", "no_show"];
@@ -58,20 +59,22 @@ export function AppointmentActions({
   }
 
   if (options.length === 0) {
-    return <p className="text-sm text-slate-500">No hay acciones disponibles para el estado actual.</p>;
+    return <p className="text-[13px] text-slate-500">No hay acciones disponibles para el estado actual.</p>;
   }
 
   return (
     <>
       <div className="grid gap-2">
-        {options.map((to) => {
+        {options.map((to, i) => {
           const ui = ACTION_UI[to];
           const Icon = ui?.icon ?? CheckCircle2;
+          // Solo la acción principal del flujo se resalta; el resto queda como secundaria.
+          const variant = i === 0 && to !== "cancelled" ? "primary" : (ui?.variant === "primary" ? "outline" : ui?.variant);
           return (
             <Button
               key={to}
-              variant={ui?.variant}
-              className="w-full justify-start"
+              variant={variant}
+              className={cn("w-full justify-start", to === "cancelled" && "text-red-600 hover:bg-red-50 hover:text-red-700")}
               loading={busy && target === null}
               onClick={() => (NEEDS_NOTE.includes(to) || mode === "supplier" ? setTarget(to) : run(to))}
             >

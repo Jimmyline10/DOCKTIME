@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#050a15" };
+export const viewport: Viewport = { themeColor: "#0f1a2e" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -16,10 +16,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Toaster
-          theme="dark"
+          theme="light"
           position="top-right"
           richColors
-          toastOptions={{ classNames: { toast: "!bg-ink-800 !border-ink-600" } }}
+          closeButton
+          toastOptions={{ classNames: { toast: "!rounded-lg !border-slate-200 !shadow-[var(--shadow-pop)] !text-[13px]" } }}
         />
       </body>
     </html>

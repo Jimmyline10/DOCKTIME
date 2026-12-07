@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clock3, SlidersHorizontal, Tags, Warehouse, Settings } from "lucide-react";
+import { Clock3, SlidersHorizontal, Tags, Warehouse } from "lucide-react";
 import {
   CategoriesEditor,
   DocksEditor,
@@ -15,7 +15,7 @@ import { Card, CardHeader, PageHeader } from "@/shared/ui/primitives";
 export const metadata: Metadata = { title: "Configuración" };
 
 const TABS = [
-  { key: "espacios", label: "Espacios / Andenes", icon: Warehouse, subtitle: "Puntos de descarga disponibles para programar" },
+  { key: "espacios", label: "Andenes", icon: Warehouse, subtitle: "Puntos de descarga disponibles para programar" },
   { key: "horarios", label: "Horarios", icon: Clock3, subtitle: "Bloques horarios de recepción" },
   { key: "categorias", label: "Categorías", icon: Tags, subtitle: "Categorías de mercadería" },
   { key: "parametros", label: "Parámetros", icon: SlidersHorizontal, subtitle: "Reglas de negocio del agendamiento" },
@@ -36,23 +36,27 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader icon={<Settings className="h-6 w-6" />} title="Configuración" description="Parámetros operativos del centro de recepción." />
-      <div className="mb-6 flex flex-wrap gap-2">
-        {TABS.map((t) => (
-          <Link
-            key={t.key}
-            href={`/configuracion?tab=${t.key}`}
-            className={cn(
-              "flex items-center gap-2 rounded-lg border px-4 py-2 text-xs font-bold uppercase tracking-wide transition",
-              tab.key === t.key ? "border-brand-500/60 bg-brand-500/15 text-white" : "border-ink-600 bg-ink-850 text-slate-400 hover:text-slate-200",
-            )}
-          >
-            <t.icon className="h-4 w-4" /> {t.label}
-          </Link>
-        ))}
-      </div>
+      <PageHeader title="Configuración" description="Parámetros operativos del centro de recepción." />
+      <nav className="mb-5 flex gap-1 overflow-x-auto border-b border-slate-200" aria-label="Secciones de configuración">
+        {TABS.map((t) => {
+          const active = tab.key === t.key;
+          return (
+            <Link
+              key={t.key}
+              href={`/configuracion?tab=${t.key}`}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-[13px] font-medium transition-colors",
+                active ? "border-brand-600 text-brand-700" : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800",
+              )}
+            >
+              <t.icon className="h-4 w-4" /> {t.label}
+            </Link>
+          );
+        })}
+      </nav>
       <Card>
-        <CardHeader icon={<tab.icon className="h-4 w-4" />} title={tab.label} subtitle={tab.subtitle} />
+        <CardHeader title={tab.label} subtitle={tab.subtitle} />
         <div className="p-5">
           {tab.key === "espacios" && <DocksEditor docks={docks} />}
           {tab.key === "horarios" && <TimeSlotsEditor slots={slots} />}

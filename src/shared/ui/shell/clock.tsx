@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import { CalendarDays } from "lucide-react";
 import { APP_TIMEZONE } from "@/shared/lib/dates";
+import { capitalize } from "@/shared/lib/utils";
 
 export function Clock() {
   const [now, setNow] = useState<Date | null>(null);
@@ -10,15 +12,13 @@ export function Clock() {
     return () => clearInterval(t);
   }, []);
   if (!now) return null;
-  const date = new Intl.DateTimeFormat("es-PE", { timeZone: APP_TIMEZONE, weekday: "long", day: "2-digit", month: "long" }).format(now);
+  const date = new Intl.DateTimeFormat("es-PE", { timeZone: APP_TIMEZONE, weekday: "short", day: "2-digit", month: "short" }).format(now);
   const time = new Intl.DateTimeFormat("es-PE", { timeZone: APP_TIMEZONE, hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
   return (
-    <div className="hidden items-center gap-3 text-right sm:flex">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-300">{date}</p>
-        <p className="text-[10px] uppercase tracking-wider text-slate-500">Hora Lima</p>
-      </div>
-      <span className="rounded-lg bg-ink-800 px-3 py-1.5 font-mono text-lg font-bold tabular-nums text-white ring-1 ring-ink-600">{time}</span>
+    <div className="hidden items-center gap-2 text-[13px] text-slate-500 sm:flex" title="Hora de Lima (UTC−5)">
+      <CalendarDays className="h-4 w-4 text-slate-400" />
+      <span>{capitalize(date.replace(/\./g, ""))}</span>
+      <span className="font-medium tabular-nums text-slate-900">{time}</span>
     </div>
   );
 }

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Ban, CalendarCheck2, ChevronLeft, ChevronRight, Clock3, Lock, Plus } from "lucide-react";
-import { cn } from "@/shared/lib/utils";
+import { Ban, CalendarCheck2, ChevronLeft, ChevronRight, Lock, Plus } from "lucide-react";
+import { capitalize, cn } from "@/shared/lib/utils";
 import { addDays, formatDayMonth, formatShortDate, formatTime, formatWeekdayShort } from "@/shared/lib/dates";
 import { Button } from "@/shared/ui/button";
 import { Modal } from "@/shared/ui/modal";
@@ -15,36 +15,37 @@ import { unblockSlotAction } from "../actions";
 import { BookingModal, type SelectedSlot } from "./booking-modal";
 import type { BoardData, BoardDock, BoardSlot } from "./board-types";
 
+/** Chips de cita: fondo suave + borde izquierdo de color por estado (convención de planificadores ERP). */
 const TONE_CHIP: Record<Tone, string> = {
-  blue: "border-accent-500/40 bg-accent-500/12 text-accent-300 hover:bg-accent-500/20",
-  amber: "border-amber-500/40 bg-amber-500/12 text-amber-200 hover:bg-amber-500/20",
-  violet: "border-violet-500/40 bg-violet-500/12 text-violet-200 hover:bg-violet-500/20",
-  green: "border-brand-500/40 bg-brand-500/12 text-brand-200 hover:bg-brand-500/20",
-  red: "border-red-500/40 bg-red-500/12 text-red-200 hover:bg-red-500/20",
-  slate: "border-slate-500/30 bg-slate-500/10 text-slate-300",
+  blue: "border-l-brand-500 bg-brand-50 text-brand-900 hover:bg-brand-100",
+  amber: "border-l-amber-500 bg-amber-50 text-amber-900 hover:bg-amber-100",
+  violet: "border-l-violet-500 bg-violet-50 text-violet-900 hover:bg-violet-100",
+  green: "border-l-emerald-500 bg-emerald-50 text-emerald-900 hover:bg-emerald-100",
+  red: "border-l-red-500 bg-red-50 text-red-900 hover:bg-red-100",
+  slate: "border-l-slate-400 bg-slate-100 text-slate-600",
 };
 
 function Legend({ mode }: { mode: BoardData["mode"] }) {
   const items =
     mode === "supplier"
       ? [
-          ["border-dashed border-brand-500/60 bg-brand-500/10", "Disponible"],
-          ["border-accent-500/50 bg-accent-500/20", "Mi cita"],
-          ["border-ink-600 bg-ink-800", "No disponible"],
+          ["border border-dashed border-emerald-400 bg-white", "Disponible"],
+          ["border-l-[3px] border-l-brand-500 bg-brand-50", "Mi cita"],
+          ["bg-slate-100", "No disponible"],
         ]
       : [
-          ["border-dashed border-brand-500/60 bg-brand-500/10", "Libre"],
-          ["border-accent-500/50 bg-accent-500/20", "Programada"],
-          ["border-amber-500/50 bg-amber-500/20", "En portería"],
-          ["border-violet-500/50 bg-violet-500/20", "En descarga"],
-          ["border-brand-500/50 bg-brand-500/25", "Completada"],
-          ["border-red-500/50 bg-red-500/20", "No llegó / Bloqueado"],
+          ["border border-dashed border-emerald-400 bg-white", "Libre"],
+          ["border-l-[3px] border-l-brand-500 bg-brand-50", "Programada"],
+          ["border-l-[3px] border-l-amber-500 bg-amber-50", "En portería"],
+          ["border-l-[3px] border-l-violet-500 bg-violet-50", "En descarga"],
+          ["border-l-[3px] border-l-emerald-500 bg-emerald-50", "Completada"],
+          ["border-l-[3px] border-l-red-500 bg-red-50", "No llegó / Bloqueado"],
         ];
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
       {items.map(([cls, label]) => (
-        <span key={label} className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-          <span className={cn("h-3 w-3 rounded-sm border", cls)} />
+        <span key={label} className="flex items-center gap-2 text-xs text-slate-600">
+          <span className={cn("h-3.5 w-5 rounded-sm", cls)} />
           {label}
         </span>
       ))}
@@ -81,7 +82,7 @@ export function WeekBoard({ data }: { data: BoardData }) {
   }
 
   function renderChip(cell: SlotCell | undefined, dock: BoardDock, slot: BoardSlot, date: string) {
-    const base = "flex h-8 w-full items-center gap-1.5 rounded-md border px-2 text-[11px] font-semibold uppercase tracking-wide transition";
+    const base = "flex h-7 w-full items-center gap-1.5 rounded px-2 text-xs transition-colors";
     if (!cell) return null;
 
     if (cell.state === "free") {
@@ -89,20 +90,25 @@ export function WeekBoard({ data }: { data: BoardData }) {
         <button
           type="button"
           onClick={() => setSelected({ date, slot, dock })}
-          className={cn(base, "group border-dashed border-brand-500/45 bg-brand-500/[0.06] text-brand-300 hover:border-brand-400 hover:bg-brand-500/15 hover:text-brand-200")}
-          title={`Reservar ${dock.name}`}
+          className={cn(
+            base,
+            "group border border-dashed border-emerald-300 bg-white text-emerald-700 hover:border-solid hover:border-emerald-500 hover:bg-emerald-50",
+          )}
+          title={`Reservar ${dock.name} · ${formatTime(slot.startTime)}`}
         >
-          <Plus className="h-3.5 w-3.5 shrink-0 transition group-hover:rotate-90" />
-          <span className="truncate">{dock.code} · Libre</span>
+          <span className="font-mono font-semibold text-emerald-800/70">{dock.code}</span>
+          <span className="truncate">Libre</span>
+          <Plus className="ml-auto h-3.5 w-3.5 shrink-0 opacity-0 transition group-hover:opacity-100" />
         </button>
       );
     }
 
     if (cell.state === "mine" && cell.appointmentId && !staff) {
       return (
-        <Link href={`/citas/${cell.appointmentId}`} className={cn(base, "border-accent-500/50 bg-accent-500/15 text-accent-300 hover:bg-accent-500/25")}>
-          <CalendarCheck2 className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{dock.code} · Mi cita</span>
+        <Link href={`/citas/${cell.appointmentId}`} className={cn(base, "border-l-[3px] border-l-brand-500 bg-brand-50 font-medium text-brand-900 hover:bg-brand-100")}>
+          <span className="font-mono font-semibold opacity-60">{dock.code}</span>
+          <span className="truncate">Mi cita</span>
+          <CalendarCheck2 className="ml-auto h-3.5 w-3.5 shrink-0" />
         </Link>
       );
     }
@@ -113,12 +119,12 @@ export function WeekBoard({ data }: { data: BoardData }) {
       return (
         <Link
           href={`/citas/${cell.appointmentId}`}
-          className={cn(base, TONE_CHIP[tone])}
+          className={cn(base, "border-l-[3px] font-medium", TONE_CHIP[tone])}
           title={a ? `${a.code} · ${a.companyName} · ${a.vehiclePlate} · ${STATUS_META[a.status].label}` : undefined}
         >
-          <span className="shrink-0 opacity-70">{dock.code}</span>
+          <span className="shrink-0 font-mono font-semibold opacity-60">{dock.code}</span>
           <span className="truncate">{a?.companyName ?? "Ocupado"}</span>
-          {a?.palletsQty != null && <span className="ml-auto shrink-0 tabular-nums opacity-70">{a.palletsQty}P</span>}
+          {a?.palletsQty != null && <span className="ml-auto shrink-0 tabular-nums opacity-60">{a.palletsQty}p</span>}
         </Link>
       );
     }
@@ -128,32 +134,39 @@ export function WeekBoard({ data }: { data: BoardData }) {
         <button
           type="button"
           onClick={() => setUnblock(cell.blockId)}
-          className={cn(base, "border-red-500/30 bg-[repeating-linear-gradient(45deg,rgb(239_68_68/0.08)_0,rgb(239_68_68/0.08)_6px,transparent_6px,transparent_12px)] text-red-300/80 hover:border-red-400/60")}
+          className={cn(
+            base,
+            "border-l-[3px] border-l-red-400 bg-[repeating-linear-gradient(45deg,rgb(254_226_226)_0,rgb(254_226_226)_5px,rgb(254_242_242)_5px,rgb(254_242_242)_10px)] text-red-800 hover:brightness-95",
+          )}
+          title="Clic para desbloquear"
         >
-          <Ban className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{dock.code} · Bloqueado</span>
+          <span className="font-mono font-semibold opacity-60">{dock.code}</span>
+          <span className="truncate">Bloqueado</span>
+          <Ban className="ml-auto h-3.5 w-3.5 shrink-0" />
         </button>
       ) : (
-        <div className={cn(base, "border-ink-700 bg-ink-800/50 text-slate-600")}>
-          <Lock className="h-3 w-3 shrink-0" />
-          <span className="truncate">{dock.code} · No disponible</span>
+        <div className={cn(base, "bg-slate-100 text-slate-400")}>
+          <span className="font-mono font-semibold">{dock.code}</span>
+          <span className="truncate">No disponible</span>
+          <Lock className="ml-auto h-3 w-3 shrink-0" />
         </div>
       );
     }
 
     if (cell.state === "taken") {
       return (
-        <div className={cn(base, "border-ink-700 bg-ink-800/50 text-slate-600")}>
-          <Lock className="h-3 w-3 shrink-0" />
-          <span className="truncate">{dock.code} · No disponible</span>
+        <div className={cn(base, "bg-slate-100 text-slate-400")}>
+          <span className="font-mono font-semibold">{dock.code}</span>
+          <span className="truncate">No disponible</span>
+          <Lock className="ml-auto h-3 w-3 shrink-0" />
         </div>
       );
     }
 
     return (
-      <div className={cn(base, "border-transparent bg-ink-900/40 text-slate-700")}>
-        <Clock3 className="h-3 w-3 shrink-0" />
-        <span className="truncate">{dock.code} · —</span>
+      <div className={cn(base, "text-slate-300")}>
+        <span className="font-mono">{dock.code}</span>
+        <span className="truncate">—</span>
       </div>
     );
   }
@@ -163,87 +176,97 @@ export function WeekBoard({ data }: { data: BoardData }) {
   return (
     <div className="surface overflow-hidden">
       {/* Barra de herramientas */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink-700 px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={() => go(addDays(data.weekStart, -7))} aria-label="Semana anterior">
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <div className="min-w-[190px] rounded-lg border border-ink-600 bg-ink-900 px-4 py-2 text-center">
-            <p className="label-caps !text-[10px]">Semana</p>
-            <p className="text-sm font-bold tabular-nums text-white">
-              {formatShortDate(data.weekStart)} — {formatShortDate(weekEnd)}
-            </p>
+          <div className="flex items-center rounded-md border border-slate-300 bg-white shadow-[var(--shadow-xs)]">
+            <button
+              type="button"
+              onClick={() => go(addDays(data.weekStart, -7))}
+              className="flex h-9 w-9 items-center justify-center rounded-l-md text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+              aria-label="Semana anterior"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <span className="h-9 border-x border-slate-200 px-3 text-[13px] font-medium leading-9 tabular-nums text-slate-900">
+              {formatShortDate(data.weekStart)} – {formatShortDate(weekEnd)}
+            </span>
+            <button
+              type="button"
+              onClick={() => go(addDays(data.weekStart, 7))}
+              className="flex h-9 w-9 items-center justify-center rounded-r-md text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+              aria-label="Semana siguiente"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
-          <Button variant="outline" size="icon" onClick={() => go(addDays(data.weekStart, 7))} aria-label="Semana siguiente">
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-          <Button variant="secondary" size="sm" onClick={() => router.push("/agenda")} className="ml-1">
+          <Button variant="outline" onClick={() => router.push("/agenda")}>
             Hoy
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="rounded-lg border border-ink-600 bg-ink-900 px-3 py-1.5 text-xs">
-            <span className="text-slate-400">ESPACIOS LIBRES </span>
-            <span className="font-bold tabular-nums text-brand-300">{freeCount}</span>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="text-[13px] text-slate-500">
+            Espacios libres: <span className="font-semibold tabular-nums text-emerald-700">{freeCount}</span>
           </div>
           {staff && (
-            <div className="flex items-center gap-2 rounded-lg border border-ink-600 bg-ink-900 px-3 py-1.5 text-xs">
-              <span className="text-slate-400">OCUPACIÓN</span>
-              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-ink-700">
-                <div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-accent-500" style={{ width: `${occupancy}%` }} />
+            <div className="flex items-center gap-2 text-[13px] text-slate-500">
+              Ocupación
+              <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-200">
+                <div className="h-full rounded-full bg-brand-600" style={{ width: `${occupancy}%` }} />
               </div>
-              <span className="font-bold tabular-nums text-white">{occupancy}%</span>
+              <span className="font-semibold tabular-nums text-slate-900">{occupancy}%</span>
             </div>
           )}
-          <select
-            value={dockFilter}
-            onChange={(e) => setDockFilter(e.target.value)}
-            className="h-9 rounded-lg border border-ink-600 bg-ink-900 px-3 text-xs font-semibold uppercase tracking-wide text-slate-200 focus:border-accent-400 focus:outline-none [&>option]:bg-ink-850"
-          >
-            <option value="all">Todos los espacios</option>
-            {data.docks.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              value={dockFilter}
+              onChange={(e) => setDockFilter(e.target.value)}
+              className="h-9 appearance-none rounded-md border border-slate-300 bg-white pl-3 pr-8 text-[13px] text-slate-700 shadow-[var(--shadow-xs)] focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-500/15"
+              aria-label="Filtrar por andén"
+            >
+              <option value="all">Todos los andenes</option>
+              {data.docks.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+            <ChevronRight className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rotate-90 text-slate-400" />
+          </div>
         </div>
       </div>
 
-      <div className="border-b border-ink-700 bg-ink-900/40 px-5 py-3">
+      <div className="border-b border-slate-200 bg-slate-50/70 px-4 py-2.5">
         <Legend mode={data.mode} />
       </div>
 
       {data.days.length === 0 || data.slots.length === 0 || data.docks.length === 0 ? (
-        <div className="px-6 py-16 text-center text-sm text-slate-400">
-          No hay horarios configurados para esta semana.
-        </div>
+        <div className="px-6 py-16 text-center text-[13px] text-slate-500">No hay horarios configurados para esta semana.</div>
       ) : (
         <div className="overflow-x-auto">
-          <div
-            className="grid min-w-[980px]"
-            style={{ gridTemplateColumns: `110px repeat(${data.days.length}, minmax(150px, 1fr))` }}
-          >
+          <div className="grid min-w-[980px]" style={{ gridTemplateColumns: `88px repeat(${data.days.length}, minmax(150px, 1fr))` }}>
             {/* Cabecera */}
-            <div className="sticky left-0 z-10 border-b border-r border-ink-700 bg-ink-850 px-3 py-3">
-              <p className="label-caps !text-[10px]">Horario</p>
+            <div className="sticky left-0 z-10 border-b border-r border-slate-200 bg-slate-50 px-3 py-2.5">
+              <p className="label-caps">Hora</p>
             </div>
             {data.days.map((d) => {
               const s = daySummary.get(d);
               const isToday = d === data.today;
               return (
-                <div key={d} className={cn("border-b border-r border-ink-700 px-3 py-3 text-center", isToday ? "bg-brand-500/[0.07]" : "bg-ink-850")}>
-                  <p className={cn("text-[11px] font-bold tracking-[0.12em]", isToday ? "text-brand-300" : "text-slate-400")}>{formatWeekdayShort(d)}</p>
-                  <p className="text-sm font-extrabold uppercase text-white">{formatDayMonth(d)}</p>
-                  <span
-                    className={cn(
-                      "mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums",
-                      (s?.free ?? 0) > 0 ? "bg-brand-500/15 text-brand-300" : "bg-ink-700 text-slate-500",
-                    )}
-                  >
-                    {s?.free ?? 0} libres
-                  </span>
+                <div
+                  key={d}
+                  className={cn(
+                    "border-b border-r border-slate-200 px-3 py-2.5 last:border-r-0",
+                    isToday ? "bg-brand-50 shadow-[inset_0_2px_0_var(--color-brand-600)]" : "bg-slate-50",
+                  )}
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className={cn("text-[13px] font-semibold", isToday ? "text-brand-700" : "text-slate-900")}>
+                      {capitalize(formatWeekdayShort(d).toLowerCase())} {formatDayMonth(d)}
+                    </p>
+                    {isToday && <span className="text-[11px] font-medium text-brand-600">Hoy</span>}
+                  </div>
+                  <p className={cn("text-xs tabular-nums", (s?.free ?? 0) > 0 ? "text-emerald-700" : "text-slate-400")}>{s?.free ?? 0} libres</p>
                 </div>
               );
             })}
@@ -251,12 +274,12 @@ export function WeekBoard({ data }: { data: BoardData }) {
             {/* Cuerpo */}
             {data.slots.map((slot) => (
               <div key={slot.id} className="contents">
-                <div className="sticky left-0 z-10 flex flex-col justify-center border-b border-r border-ink-700 bg-ink-850 px-3 py-3">
-                  <p className="font-mono text-sm font-bold tabular-nums text-white">{formatTime(slot.startTime)}</p>
-                  <p className="font-mono text-[11px] tabular-nums text-slate-500">{formatTime(slot.endTime)}</p>
+                <div className="sticky left-0 z-10 border-b border-r border-slate-200 bg-white px-3 py-2">
+                  <p className="text-[13px] font-semibold tabular-nums text-slate-900">{formatTime(slot.startTime)}</p>
+                  <p className="text-xs tabular-nums text-slate-400">{formatTime(slot.endTime)}</p>
                 </div>
                 {data.days.map((date) => (
-                  <div key={date} className={cn("space-y-1.5 border-b border-r border-ink-700/70 p-2", date === data.today && "bg-brand-500/[0.03]")}>
+                  <div key={date} className={cn("space-y-1 border-b border-r border-slate-200 p-1.5 last:border-r-0", date === data.today && "bg-brand-50/40")}>
                     {docks.map((dock) => (
                       <div key={dock.id}>{renderChip(index.get(cellKey(date, slot.id, dock.id)), dock, slot, date)}</div>
                     ))}
@@ -287,7 +310,7 @@ export function WeekBoard({ data }: { data: BoardData }) {
           </>
         }
       >
-        <p className="text-sm text-slate-300">¿Desea retirar el bloqueo de este espacio?</p>
+        <p className="text-[13px] text-slate-600">¿Desea retirar el bloqueo de este espacio?</p>
       </Modal>
     </div>
   );

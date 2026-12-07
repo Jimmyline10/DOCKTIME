@@ -65,7 +65,7 @@ export function RecoverForm() {
       <SubmitButton size="lg" className="w-full">
         Restablecer contraseña
       </SubmitButton>
-      <button type="button" onClick={() => setStep("request")} className="w-full text-xs font-semibold uppercase tracking-wide text-slate-400 hover:text-slate-200">
+      <button type="button" onClick={() => setStep("request")} className="w-full text-[13px] font-medium text-slate-500 hover:text-slate-900">
         Solicitar un nuevo código
       </button>
     </form>

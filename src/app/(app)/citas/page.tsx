@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarPlus, ClipboardList, Search } from "lucide-react";
+import { CalendarPlus, Filter, Search, X } from "lucide-react";
 import { isStaff } from "@/modules/auth/domain/user";
 import { APPOINTMENT_STATUSES, STATUS_META, type AppointmentStatus } from "@/modules/appointments/domain/appointment";
 import { AppointmentsTable } from "@/modules/appointments/presentation/components/appointments-table";
@@ -9,7 +9,7 @@ import { getContainer } from "@/shared/server/container";
 import { requireActiveUser } from "@/shared/server/session";
 import { Button } from "@/shared/ui/button";
 import { Input, Label, Select } from "@/shared/ui/form";
-import { Card, CardHeader, PageHeader } from "@/shared/ui/primitives";
+import { Card, PageHeader } from "@/shared/ui/primitives";
 
 export const metadata: Metadata = { title: "Citas" };
 
@@ -25,6 +25,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
   const from = isISODate(sp.desde) ? sp.desde : addDays(today, -30);
   const to = isISODate(sp.hasta) ? sp.hasta : addDays(today, 60);
   const status = APPOINTMENT_STATUSES.includes(sp.estado as AppointmentStatus) ? (sp.estado as AppointmentStatus) : undefined;
+  const hasFilters = Boolean(sp.q || sp.estado || sp.desde || sp.hasta || sp.empresa);
 
   const [items, companyOptions] = await Promise.all([
     appointments.list({ from, to, status, search: sp.q, companyId: staff ? sp.empresa || undefined : undefined }),
@@ -34,7 +35,6 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
   return (
     <>
       <PageHeader
-        icon={<ClipboardList className="h-6 w-6" />}
         title={staff ? "Registro de citas" : "Mis citas"}
         description={staff ? "Consulte y gestione todas las citas de recepción." : "Historial y estado de las citas de su empresa."}
         actions={
@@ -45,10 +45,10 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
           </Link>
         }
       />
-      <Card>
+      <Card className="overflow-hidden">
         <form
           method="get"
-          className={`grid gap-4 border-b border-ink-700 p-5 md:grid-cols-2 ${staff ? "xl:grid-cols-[1.4fr_1.4fr_1fr_1fr_1fr_auto]" : "xl:grid-cols-[1.4fr_1fr_1fr_1fr_auto]"}`}
+          className={`grid items-end gap-3 border-b border-slate-200 bg-slate-50/60 px-5 py-4 md:grid-cols-2 ${staff ? "xl:grid-cols-[1.4fr_1.4fr_1fr_160px_160px_auto]" : "xl:grid-cols-[1.4fr_1fr_160px_160px_auto]"}`}
         >
           <div>
             <Label>Buscar</Label>
@@ -58,7 +58,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
             <div>
               <Label>Proveedor</Label>
               <Select name="empresa" defaultValue={sp.empresa ?? ""}>
-                <option value="">Todos</option>
+                <option value="">Todos los proveedores</option>
                 {companyOptions.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
@@ -70,7 +70,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
           <div>
             <Label>Estado</Label>
             <Select name="estado" defaultValue={status ?? ""}>
-              <option value="">Todos</option>
+              <option value="">Todos los estados</option>
               {APPOINTMENT_STATUSES.map((s) => (
                 <option key={s} value={s}>
                   {STATUS_META[s].label}
@@ -86,13 +86,24 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
             <Label>Hasta</Label>
             <Input type="date" name="hasta" defaultValue={to} />
           </div>
-          <div className="flex items-end">
-            <Button type="submit" variant="secondary" className="w-full">
-              Filtrar
+          <div className="flex gap-2">
+            <Button type="submit" variant="secondary" className="flex-1">
+              <Filter className="h-4 w-4" /> Filtrar
             </Button>
+            {hasFilters && (
+              <Link href="/citas" title="Limpiar filtros">
+                <Button type="button" variant="ghost" size="icon" aria-label="Limpiar filtros">
+                  <X className="h-4 w-4" />
+                </Button>
+              </Link>
+            )}
           </div>
         </form>
-        <CardHeader title="Resultados" subtitle={`${items.length} cita(s) encontradas`} />
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-2.5 text-[13px] text-slate-500">
+          <span>
+            <span className="font-medium text-slate-900">{items.length}</span> cita(s) encontradas
+          </span>
+        </div>
         <AppointmentsTable items={items} showCompany={staff} />
       </Card>
     </>
