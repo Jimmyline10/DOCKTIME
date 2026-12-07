@@ -28,9 +28,7 @@ const querySchema = z.object({
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
 
-function authorized(req: NextRequest): boolean {
-  const expected = process.env.INTEGRATION_API_KEY;
-  if (!expected || expected.length < 32) return false;
+function authorized(req: NextRequest, expected: string): boolean {
   const header = req.headers.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
   if (!token) return false;
@@ -54,7 +52,10 @@ type Row = {
 };
 
 export async function GET(req: NextRequest) {
-  if (!authorized(req)) return json({ error: "No autorizado" }, 401);
+  // trim(): tolera espacios o saltos de línea pegados por error en el panel de Vercel.
+  const expected = (process.env.INTEGRATION_API_KEY ?? "").trim();
+  if (expected.length < 32) return json({ error: "Integración no configurada: falta INTEGRATION_API_KEY en el servidor" }, 503);
+  if (!authorized(req, expected)) return json({ error: "No autorizado" }, 401);
 
   const parsed = querySchema.safeParse(Object.fromEntries(req.nextUrl.searchParams));
   if (!parsed.success) return json({ error: parsed.error.issues[0]?.message ?? "Parámetros inválidos" }, 400);
