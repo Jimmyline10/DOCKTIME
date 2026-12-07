@@ -33,6 +33,8 @@ export interface SessionUser {
   role: Role;
   status: AccountStatus;
   company: CompanySummary | null;
+  /** URL pública de la foto de perfil (null si no tiene). */
+  avatarUrl?: string | null;
 }
 
 export const isStaff = (u: Pick<SessionUser, "role">) => u.role === "admin" || u.role === "operator";

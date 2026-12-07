@@ -46,7 +46,7 @@ export function ChangePasswordForm() {
   const fe = state && !state.ok ? state.fieldErrors : undefined;
   return (
     <form ref={ref} action={action} className="space-y-4">
-      <Field label="Nueva contraseña" required error={fe?.password} hint="Mínimo 8 caracteres, con mayúscula, minúscula y número.">
+      <Field label="Nueva contraseña" required error={fe?.password} hint="Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.">
         <PasswordInput name="password" autoComplete="new-password" invalid={!!fe?.password} />
       </Field>
       <Field label="Confirmar contraseña" required error={fe?.confirmPassword}>

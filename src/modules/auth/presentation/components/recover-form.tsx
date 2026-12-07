@@ -56,7 +56,7 @@ export function RecoverForm() {
           invalid={!!fe?.code}
         />
       </Field>
-      <Field label="Nueva contraseña" htmlFor="password" error={fe?.password} hint="Mínimo 8 caracteres, con mayúscula, minúscula y número.">
+      <Field label="Nueva contraseña" htmlFor="password" error={fe?.password} hint="Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.">
         <PasswordInput id="password" name="password" autoComplete="new-password" invalid={!!fe?.password} />
       </Field>
       <Field label="Confirmar contraseña" htmlFor="confirmPassword" error={fe?.confirmPassword}>

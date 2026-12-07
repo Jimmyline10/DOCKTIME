@@ -1,20 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { Building2, Check, MailCheck, Mail, Phone, UserRound } from "lucide-react";
+import { Building2, Check, Mail, MailCheck, MapPin, Phone, UserRound } from "lucide-react";
 import { Field, Input } from "@/shared/ui/form";
 import { Alert } from "@/shared/ui/primitives";
 import { cn } from "@/shared/lib/utils";
+import { PASSWORD_RULES, registerFields, type RegisterField } from "../../domain/schemas";
 import { registerAction, type FormState } from "../actions";
 import { PasswordInput } from "./password-input";
 import { SubmitButton } from "./submit-button";
-
-const RULES = [
-  { test: (p: string) => p.length >= 8, label: "8+ caracteres" },
-  { test: (p: string) => /[A-Z]/.test(p), label: "Mayúscula" },
-  { test: (p: string) => /[a-z]/.test(p), label: "Minúscula" },
-  { test: (p: string) => /[0-9]/.test(p), label: "Número" },
-];
 
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
@@ -28,106 +22,215 @@ function Section({ n, title, children }: { n: number; title: string; children: R
   );
 }
 
+const onlyDigits = (e: React.FormEvent<HTMLInputElement>) => {
+  const el = e.currentTarget;
+  el.value = el.value.replace(/\D/g, "");
+};
+
 export function RegisterForm() {
   const [state, action] = useActionState<FormState, FormData>(registerAction, null);
   const [password, setPassword] = useState("");
-  const fe = state && !state.ok ? state.fieldErrors : undefined;
+  const [accepted, setAccepted] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<RegisterField, string>>>({});
+  const server = state && !state.ok ? state.fieldErrors : undefined;
   const v = state?.values ?? {};
+
+  /** Validación en vivo con las mismas reglas que el servidor. */
+  function check(name: RegisterField, value: string) {
+    let message: string | undefined;
+    if (name === "confirmPassword") {
+      message = !value ? "Confirme su contraseña" : value !== password ? "Las contraseñas no coinciden" : undefined;
+    } else {
+      const r = registerFields[name].safeParse(value);
+      message = r.success ? undefined : r.error.issues[0]?.message;
+    }
+    setErrors((prev) => ({ ...prev, [name]: message }));
+  }
+
+  const err = (name: RegisterField) => errors[name] ?? server?.[name];
+  const blur = (name: RegisterField) => (e: React.FocusEvent<HTMLInputElement>) => check(name, e.currentTarget.value);
 
   if (state?.ok) {
     return (
-      <div className="text-center">
-        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-          <MailCheck className="h-6 w-6" />
+      <div className="py-4 text-center">
+        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+          <MailCheck className="h-7 w-7" />
         </div>
-        <h3 className="text-lg font-semibold text-slate-900">Registro recibido</h3>
-        <p className="mt-2 text-sm text-slate-500">
-          Enviamos un enlace de confirmación a su correo. Confírmelo para activar el acceso de su empresa.
+        <h3 className="text-xl font-semibold text-slate-900">Confirme su correo electrónico</h3>
+        <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+          Enviamos un enlace de confirmación a <strong className="text-slate-800">{state.values?.email}</strong>. Debe abrirlo para activar su
+          cuenta; <strong className="text-slate-800">no podrá iniciar sesión hasta confirmarlo</strong>.
         </p>
-        <p className="mt-3 text-xs text-slate-500">
-          Si su empresa ya estaba registrada por otro usuario, su cuenta quedará pendiente de aprobación por el administrador.
-        </p>
+        <ul className="mx-auto mt-5 max-w-md space-y-1.5 rounded-lg border border-slate-200 bg-slate-50 p-4 text-left text-[13px] text-slate-600">
+          <li>• Revise también las carpetas de spam o promociones.</li>
+          <li>• El enlace es personal y vence en 24 horas.</li>
+          <li>• Si su empresa ya estaba registrada, su acceso quedará pendiente de aprobación por el administrador.</li>
+        </ul>
         <Link href="/login" className="mt-6 inline-block text-sm font-medium text-brand-600 hover:text-brand-700 hover:underline">
-          Volver al inicio de sesión
+          Ir al inicio de sesión
         </Link>
       </div>
     );
   }
 
   return (
-    <form action={action} className="space-y-7" noValidate>
+    <form
+      action={action}
+      className="space-y-8"
+      noValidate
+      onSubmit={(e) => {
+        // Valida todo antes de enviar; si hay errores, no envía.
+        const fd = new FormData(e.currentTarget);
+        const next: Partial<Record<RegisterField, string>> = {};
+        (Object.keys(registerFields) as RegisterField[]).forEach((k) => {
+          const value = String(fd.get(k) ?? "");
+          if (k === "confirmPassword") {
+            if (!value) next[k] = "Confirme su contraseña";
+            else if (value !== String(fd.get("password") ?? "")) next[k] = "Las contraseñas no coinciden";
+            return;
+          }
+          const r = registerFields[k].safeParse(k === "acceptTerms" ? (fd.get(k) ? "on" : "") : value);
+          if (!r.success) next[k] = r.error.issues[0]?.message;
+        });
+        setErrors(next);
+        if (Object.values(next).some(Boolean)) {
+          e.preventDefault();
+          const first = Object.keys(next).find((k) => next[k as RegisterField]);
+          if (first) e.currentTarget.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+        }
+      }}
+    >
       {state && !state.ok && <Alert tone="red">{state.error}</Alert>}
 
       <Section n={1} title="Datos de la empresa">
-        <div className="grid gap-4 sm:grid-cols-[150px_1fr]">
-          <Field label="RUC" required htmlFor="ruc" error={fe?.ruc}>
-            <Input id="ruc" name="ruc" inputMode="numeric" maxLength={11} placeholder="20123456789" defaultValue={v.ruc} invalid={!!fe?.ruc} />
+        <div className="grid gap-4 sm:grid-cols-[170px_1fr]">
+          <Field label="RUC" required htmlFor="ruc" error={err("ruc")} hint="11 dígitos">
+            <Input
+              id="ruc"
+              name="ruc"
+              inputMode="numeric"
+              maxLength={11}
+              placeholder="20123456789"
+              defaultValue={v.ruc}
+              onInput={onlyDigits}
+              onBlur={blur("ruc")}
+              invalid={!!err("ruc")}
+              className="font-mono tracking-wide"
+            />
           </Field>
-          <Field label="Razón social" required htmlFor="businessName" error={fe?.businessName}>
+          <Field label="Razón social" required htmlFor="businessName" error={err("businessName")}>
             <Input
               id="businessName"
               name="businessName"
+              maxLength={200}
               placeholder="Ej. Alimentos del Perú S.A.C."
               defaultValue={v.businessName}
               icon={<Building2 className="h-4 w-4" />}
-              invalid={!!fe?.businessName}
+              onBlur={blur("businessName")}
+              invalid={!!err("businessName")}
             />
           </Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Nombre comercial" htmlFor="tradeName">
-            <Input id="tradeName" name="tradeName" placeholder="Opcional" defaultValue={v.tradeName} />
+          <Field label="Nombre comercial" htmlFor="tradeName" error={err("tradeName")}>
+            <Input id="tradeName" name="tradeName" maxLength={120} placeholder="Opcional" defaultValue={v.tradeName} onBlur={blur("tradeName")} invalid={!!err("tradeName")} />
           </Field>
-          <Field label="Dirección fiscal" htmlFor="address">
-            <Input id="address" name="address" placeholder="Opcional" defaultValue={v.address} />
+          <Field label="Dirección fiscal" htmlFor="address" error={err("address")}>
+            <Input
+              id="address"
+              name="address"
+              maxLength={250}
+              placeholder="Opcional · Av., número, distrito"
+              defaultValue={v.address}
+              icon={<MapPin className="h-4 w-4" />}
+              onBlur={blur("address")}
+              invalid={!!err("address")}
+            />
           </Field>
         </div>
       </Section>
 
       <Section n={2} title="Usuario responsable">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Nombres y apellidos" required htmlFor="fullName" error={fe?.fullName}>
-            <Input id="fullName" name="fullName" placeholder="Ej. Juan Pérez" defaultValue={v.fullName} icon={<UserRound className="h-4 w-4" />} invalid={!!fe?.fullName} />
+          <Field label="Nombres y apellidos" required htmlFor="fullName" error={err("fullName")}>
+            <Input
+              id="fullName"
+              name="fullName"
+              maxLength={120}
+              autoComplete="name"
+              placeholder="Ej. Juan Pérez Gómez"
+              defaultValue={v.fullName}
+              icon={<UserRound className="h-4 w-4" />}
+              onBlur={blur("fullName")}
+              invalid={!!err("fullName")}
+            />
           </Field>
-          <Field label="Cargo" htmlFor="position">
-            <Input id="position" name="position" placeholder="Ej. Jefe de despacho" defaultValue={v.position} />
+          <Field label="Cargo" htmlFor="position" error={err("position")}>
+            <Input id="position" name="position" maxLength={80} placeholder="Ej. Jefe de despacho" defaultValue={v.position} onBlur={blur("position")} invalid={!!err("position")} />
           </Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Teléfono" required htmlFor="phone" error={fe?.phone}>
-            <Input id="phone" name="phone" inputMode="tel" placeholder="999 999 999" defaultValue={v.phone} icon={<Phone className="h-4 w-4" />} invalid={!!fe?.phone} />
+          <Field label="Celular" required htmlFor="phone" error={err("phone")} hint="9 dígitos, empieza con 9">
+            <Input
+              id="phone"
+              name="phone"
+              inputMode="tel"
+              autoComplete="tel"
+              maxLength={9}
+              placeholder="987654321"
+              defaultValue={v.phone}
+              icon={<Phone className="h-4 w-4" />}
+              onInput={onlyDigits}
+              onBlur={blur("phone")}
+              invalid={!!err("phone")}
+            />
           </Field>
-          <Field
-            label="Correo electrónico"
-            required
-            htmlFor="email"
-            error={fe?.email}
-            hint="Corporativo o personal. Aquí recibirá los códigos de recuperación."
-          >
-            <Input id="email" name="email" type="email" autoComplete="email" placeholder="usuario@empresa.com" defaultValue={v.email} icon={<Mail className="h-4 w-4" />} invalid={!!fe?.email} />
+          <Field label="Correo electrónico" required htmlFor="email" error={err("email")} hint="Aquí recibirá la confirmación y los códigos de recuperación.">
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              placeholder="usuario@empresa.com"
+              defaultValue={v.email}
+              icon={<Mail className="h-4 w-4" />}
+              onBlur={blur("email")}
+              invalid={!!err("email")}
+            />
           </Field>
         </div>
       </Section>
 
       <Section n={3} title="Seguridad de acceso">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Contraseña" required htmlFor="password" error={fe?.password}>
+          <Field label="Contraseña" required htmlFor="password" error={err("password")}>
             <PasswordInput
               id="password"
               name="password"
               autoComplete="new-password"
-              placeholder="••••••••"
+              maxLength={72}
+              placeholder="Cree una contraseña segura"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              invalid={!!fe?.password}
+              onBlur={blur("password")}
+              invalid={!!err("password")}
             />
           </Field>
-          <Field label="Confirmar contraseña" required htmlFor="confirmPassword" error={fe?.confirmPassword}>
-            <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password" placeholder="••••••••" invalid={!!fe?.confirmPassword} />
+          <Field label="Confirmar contraseña" required htmlFor="confirmPassword" error={err("confirmPassword")}>
+            <PasswordInput
+              id="confirmPassword"
+              name="confirmPassword"
+              autoComplete="new-password"
+              maxLength={72}
+              placeholder="Repita la contraseña"
+              onBlur={blur("confirmPassword")}
+              invalid={!!err("confirmPassword")}
+            />
           </Field>
         </div>
-        <ul className="flex flex-wrap gap-2">
-          {RULES.map((r) => {
+        <ul className="flex flex-wrap gap-2" aria-label="Requisitos de la contraseña">
+          {PASSWORD_RULES.map((r) => {
             const passed = r.test(password);
             return (
               <li
@@ -145,18 +248,36 @@ export function RegisterForm() {
       </Section>
 
       <div>
-        <label className="flex items-start gap-3 text-[13px] text-slate-600">
-          <input type="checkbox" name="acceptTerms" className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[var(--color-brand-600)]" />
+        <label
+          className={cn(
+            "flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 text-[13px] transition-colors",
+            accepted ? "border-brand-300 bg-brand-50/60 text-slate-700" : err("acceptTerms") ? "border-red-300 bg-red-50/50 text-slate-700" : "border-slate-200 text-slate-600 hover:bg-slate-50",
+          )}
+        >
+          <input
+            type="checkbox"
+            name="acceptTerms"
+            checked={accepted}
+            onChange={(e) => {
+              setAccepted(e.target.checked);
+              if (e.target.checked) setErrors((p) => ({ ...p, acceptTerms: undefined }));
+            }}
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[var(--color-brand-600)]"
+          />
           <span>
-            Declaro que represento a la empresa indicada y acepto las políticas de uso y tratamiento de datos del portal.
+            Declaro que represento a la empresa indicada, que los datos ingresados son verídicos y acepto las políticas de uso y
+            tratamiento de datos personales del portal (Ley N.° 29733).
           </span>
         </label>
-        {fe?.acceptTerms && <p className="mt-1 text-xs text-red-600">{fe.acceptTerms}</p>}
+        {err("acceptTerms") && <p className="mt-1 text-xs text-red-600">{err("acceptTerms")}</p>}
       </div>
 
-      <SubmitButton size="lg" className="w-full">
-        Registrar empresa
-      </SubmitButton>
+      <div>
+        <SubmitButton size="lg" className="!h-11 w-full" disabled={!accepted} aria-disabled={!accepted}>
+          Registrar empresa
+        </SubmitButton>
+        {!accepted && <p className="mt-2 text-center text-xs text-slate-500">Marque la casilla de aceptación para habilitar el registro.</p>}
+      </div>
     </form>
   );
 }

@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/registro", "/recuperar", "/auth"];
+// /api/integracion valida su propia clave secreta (no usa sesión de usuario).
+const PUBLIC_PATHS = ["/login", "/registro", "/recuperar", "/auth", "/api/integracion"];
 
 /** Refresca la sesión en cada request y protege las rutas privadas. */
 export async function updateSession(request: NextRequest) {

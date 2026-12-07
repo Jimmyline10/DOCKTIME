@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ACCOUNT_STATUS_LABEL, ROLE_LABEL } from "@/modules/auth/domain/user";
 import { ChangePasswordForm, ProfileForm } from "@/modules/auth/presentation/components/profile-forms";
-import { initials } from "@/shared/lib/utils";
+import { AvatarUploader } from "@/modules/auth/presentation/components/avatar-uploader";
 import { requireActiveUser } from "@/shared/server/session";
 import { Badge, Card, CardHeader, DataItem, PageHeader } from "@/shared/ui/primitives";
 
@@ -15,10 +15,8 @@ export default async function ProfilePage() {
       <div className="grid gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
         <Card className="h-fit">
           <div className="flex flex-col items-center border-b border-slate-200 px-5 py-6 text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-navy-800 text-lg font-semibold text-white">
-              {initials(user.fullName) || "U"}
-            </span>
-            <p className="mt-3 text-[15px] font-semibold text-slate-900">{user.fullName}</p>
+            <AvatarUploader userId={user.id} name={user.fullName} url={user.avatarUrl ?? null} />
+            <p className="mt-4 text-[15px] font-semibold text-slate-900">{user.fullName}</p>
             <p className="text-[13px] text-slate-500">{user.email}</p>
             <div className="mt-3 flex gap-2">
               <Badge tone="blue" dot={false}>

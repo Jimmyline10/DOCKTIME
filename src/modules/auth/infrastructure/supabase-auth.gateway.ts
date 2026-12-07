@@ -6,8 +6,14 @@ export class SupabaseAuthGateway implements AuthGateway, ProfileWriter {
   constructor(private readonly sb: SupabaseServerClient) {}
 
   async signIn(email: string, password: string) {
-    const { error } = await this.sb.auth.signInWithPassword({ email, password });
-    return { error: error?.message };
+    const { data, error } = await this.sb.auth.signInWithPassword({ email, password });
+    if (error) return { error: error.message };
+    // Defensa adicional: nunca abrir sesión con un correo sin confirmar.
+    if (!data.user?.email_confirmed_at) {
+      await this.sb.auth.signOut();
+      return { error: "Email not confirmed" };
+    }
+    return {};
   }
 
   async signUp(input: RegisterInput, redirectTo: string) {
@@ -55,6 +61,11 @@ export class SupabaseAuthGateway implements AuthGateway, ProfileWriter {
       p_phone: input.phone ?? "",
       p_position: input.position ?? "",
     });
+    return { error: error?.message };
+  }
+
+  async setMyAvatar(url: string | null) {
+    const { error } = await this.sb.rpc("set_my_avatar", { p_url: url });
     return { error: error?.message };
   }
 }

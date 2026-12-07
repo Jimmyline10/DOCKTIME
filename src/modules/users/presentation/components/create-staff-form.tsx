@@ -57,7 +57,7 @@ export function CreateStaffButton({ available }: { available: boolean }) {
                 <option value="admin">Administrador</option>
               </Select>
             </Field>
-            <Field label="Contraseña temporal" required error={fe.password} hint="Mínimo 8 caracteres, con mayúscula, minúscula y número.">
+            <Field label="Contraseña temporal" required error={fe.password} hint="Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.">
               <Input name="password" type="text" autoComplete="off" invalid={!!fe.password} />
             </Field>
             <div className="flex justify-end gap-3 pt-2">

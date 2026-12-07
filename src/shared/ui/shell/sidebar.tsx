@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Building2,
@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Search,
   Settings,
   UserCog,
   Users,
@@ -19,8 +20,9 @@ import {
 } from "lucide-react";
 import type { Role } from "@/modules/auth/domain/user";
 import { ROLE_LABEL } from "@/modules/auth/domain/user";
-import { cn, initials } from "@/shared/lib/utils";
-import { Logo } from "@/shared/ui/logo";
+import { cn } from "@/shared/lib/utils";
+import { Avatar } from "@/shared/ui/avatar";
+import { Logo, LogoMark } from "@/shared/ui/logo";
 import { Clock } from "./clock";
 import { breadcrumbFor, isActivePath, navFor, SECTION_LABEL, type NavIcon } from "./navigation";
 
@@ -38,6 +40,7 @@ interface ShellProps {
   role: Role;
   fullName: string;
   email: string;
+  avatarUrl?: string | null;
   companyName: string | null;
   contextLabel: string;
   signOut: () => Promise<void>;
@@ -108,7 +111,47 @@ function SidebarContent({ role, companyName, onClose }: { role: Role; companyNam
   );
 }
 
-function UserMenu({ fullName, email, role, signOut }: { fullName: string; email: string; role: Role; signOut: () => Promise<void> }) {
+/** Buscador global de la barra superior: busca citas por código, placa o conductor. */
+function GlobalSearch() {
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const term = q.trim().slice(0, 60);
+        router.push(term ? `/citas?q=${encodeURIComponent(term)}` : "/citas");
+      }}
+      className="relative hidden w-full max-w-sm md:block"
+    >
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        maxLength={60}
+        placeholder="Buscar cita por código, placa o conductor…"
+        aria-label="Buscar citas"
+        className="h-9 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-3 text-[13px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:bg-white focus:ring-4 focus:ring-brand-100"
+      />
+    </form>
+  );
+}
+
+function UserMenu({
+  fullName,
+  email,
+  avatarUrl,
+  role,
+  signOut,
+}: {
+  fullName: string;
+  email: string;
+  avatarUrl?: string | null;
+  role: Role;
+  signOut: () => Promise<void>;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -133,9 +176,7 @@ function UserMenu({ fullName, email, role, signOut }: { fullName: string; email:
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-800 text-xs font-semibold text-white">
-          {initials(fullName) || "U"}
-        </span>
+        <Avatar name={fullName} url={avatarUrl} className="h-9 w-9 text-xs ring-2 ring-white shadow-sm" />
         <span className="hidden text-left leading-tight md:block">
           <span className="block max-w-[160px] truncate text-[13px] font-medium text-slate-900">{fullName}</span>
           <span className="block text-[11px] text-slate-500">{ROLE_LABEL[role]}</span>
@@ -144,9 +185,12 @@ function UserMenu({ fullName, email, role, signOut }: { fullName: string; email:
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-full z-40 mt-1.5 w-60 animate-scale-in overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[var(--shadow-pop)]">
-          <div className="border-b border-slate-100 px-3.5 py-3">
-            <p className="truncate text-[13px] font-medium text-slate-900">{fullName}</p>
-            <p className="truncate text-xs text-slate-500">{email}</p>
+          <div className="flex items-center gap-3 border-b border-slate-100 px-3.5 py-3">
+            <Avatar name={fullName} url={avatarUrl} className="h-10 w-10 text-sm" />
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-medium text-slate-900">{fullName}</p>
+              <p className="truncate text-xs text-slate-500">{email}</p>
+            </div>
           </div>
           <div className="p-1">
             <Link
@@ -174,7 +218,7 @@ function UserMenu({ fullName, email, role, signOut }: { fullName: string; email:
 }
 
 /** Estructura de la aplicación: barra lateral, barra superior y área de trabajo. */
-export function AppShell({ role, fullName, email, companyName, contextLabel, signOut, children }: ShellProps) {
+export function AppShell({ role, fullName, email, avatarUrl, companyName, contextLabel, signOut, children }: ShellProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const crumbs = breadcrumbFor(pathname, role);
@@ -205,6 +249,7 @@ export function AppShell({ role, fullName, email, companyName, contextLabel, sig
             >
               <Menu className="h-5 w-5" />
             </button>
+            <LogoMark className="h-7 w-7 lg:hidden" />
             <nav aria-label="Ruta" className="flex min-w-0 items-center gap-1.5 text-[13px]">
               {crumbs.map((c, i) => (
                 <span key={c + i} className="flex min-w-0 items-center gap-1.5">
@@ -214,13 +259,16 @@ export function AppShell({ role, fullName, email, companyName, contextLabel, sig
               ))}
             </nav>
           </div>
+          <div className="flex flex-1 justify-center px-2">
+            <GlobalSearch />
+          </div>
           <div className="flex items-center gap-4">
             <span className="hidden rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 xl:inline-block">
               {contextLabel}
             </span>
             <Clock />
             <span className="hidden h-6 w-px bg-slate-200 sm:block" />
-            <UserMenu fullName={fullName} email={email} role={role} signOut={signOut} />
+            <UserMenu fullName={fullName} email={email} avatarUrl={avatarUrl} role={role} signOut={signOut} />
           </div>
         </header>
         <main className="px-4 py-6 sm:px-6 lg:px-8">

@@ -19,4 +19,5 @@ export interface SessionReader {
 
 export interface ProfileWriter {
   updateMyProfile(input: { fullName: string; phone?: string; position?: string }): Promise<AuthOutcome>;
+  setMyAvatar(url: string | null): Promise<AuthOutcome>;
 }

@@ -11,6 +11,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       role={user.role}
       fullName={user.fullName}
       email={user.email}
+      avatarUrl={user.avatarUrl ?? null}
       companyName={user.company?.businessName ?? null}
       contextLabel={isStaff(user) ? "Centro de distribución" : `Proveedor · RUC ${user.company?.ruc ?? "—"}`}
       signOut={signOutAction}

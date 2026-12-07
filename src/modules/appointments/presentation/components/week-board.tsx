@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Ban, CalendarCheck2, ChevronLeft, ChevronRight, Lock, Plus } from "lucide-react";
+import { Ban, CalendarCheck2, ChevronLeft, ChevronRight, Lock, Plus, Truck } from "lucide-react";
 import { capitalize, cn } from "@/shared/lib/utils";
 import { addDays, formatDayMonth, formatShortDate, formatTime, formatWeekdayShort } from "@/shared/lib/dates";
 import { Button } from "@/shared/ui/button";
@@ -25,30 +25,60 @@ const TONE_CHIP: Record<Tone, string> = {
   slate: "border-l-slate-400 bg-slate-100 text-slate-600",
 };
 
+const TONE_BADGE: Record<Tone, string> = {
+  blue: "bg-brand-600 text-white",
+  amber: "bg-amber-500 text-white",
+  violet: "bg-violet-600 text-white",
+  green: "bg-emerald-600 text-white",
+  red: "bg-red-600 text-white",
+  slate: "bg-slate-400 text-white",
+};
+
+/** Número de andén dentro de la tarjeta de la celda. */
+function DockBadge({ code, className }: { code: string; className?: string }) {
+  return (
+    <span className={cn("flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md px-1 font-mono text-[12px] font-bold", className)}>
+      {code}
+    </span>
+  );
+}
+
+type View = "all" | "free" | "busy";
+const VIEWS: { value: View; label: string }[] = [
+  { value: "all", label: "Todo" },
+  { value: "free", label: "Disponibles" },
+  { value: "busy", label: "Ocupados" },
+];
+
 function Legend({ mode }: { mode: BoardData["mode"] }) {
   const items =
     mode === "supplier"
       ? [
-          ["border border-dashed border-emerald-400 bg-white", "Disponible"],
-          ["border-l-[3px] border-l-brand-500 bg-brand-50", "Mi cita"],
-          ["bg-slate-100", "No disponible"],
+          ["border border-dashed border-emerald-400 bg-emerald-50", "Disponible (clic en + para reservar)"],
+          ["border-l-4 border-l-brand-600 bg-brand-50", "Mi cita"],
+          ["bg-slate-200", "No disponible"],
         ]
       : [
-          ["border border-dashed border-emerald-400 bg-white", "Libre"],
-          ["border-l-[3px] border-l-brand-500 bg-brand-50", "Programada"],
-          ["border-l-[3px] border-l-amber-500 bg-amber-50", "En portería"],
-          ["border-l-[3px] border-l-violet-500 bg-violet-50", "En descarga"],
-          ["border-l-[3px] border-l-emerald-500 bg-emerald-50", "Completada"],
-          ["border-l-[3px] border-l-red-500 bg-red-50", "No llegó / Bloqueado"],
+          ["border border-dashed border-emerald-400 bg-emerald-50", "Libre"],
+          ["border-l-4 border-l-brand-500 bg-brand-50", "Programada"],
+          ["border-l-4 border-l-amber-500 bg-amber-50", "En portería"],
+          ["border-l-4 border-l-violet-500 bg-violet-50", "En descarga"],
+          ["border-l-4 border-l-emerald-500 bg-emerald-50", "Completada"],
+          ["border-l-4 border-l-red-500 bg-red-50", "No llegó / Bloqueado"],
         ];
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Leyenda</span>
       {items.map(([cls, label]) => (
-        <span key={label} className="flex items-center gap-2 text-xs text-slate-600">
-          <span className={cn("h-3.5 w-5 rounded-sm", cls)} />
+        <span key={label} className="flex items-center gap-2 text-[13px] font-medium text-slate-700">
+          <span className={cn("h-4 w-6 rounded", cls)} />
           {label}
         </span>
       ))}
+      <span className="flex items-center gap-2 text-[13px] text-slate-500">
+        <span className="flex h-5 min-w-5 items-center justify-center rounded bg-slate-700 px-1 font-mono text-[10px] font-bold text-white">A1</span>
+        Código de andén
+      </span>
     </div>
   );
 }
@@ -57,6 +87,7 @@ export function WeekBoard({ data }: { data: BoardData }) {
   const router = useRouter();
   const [selected, setSelected] = useState<SelectedSlot | null>(null);
   const [dockFilter, setDockFilter] = useState<string>("all");
+  const [view, setView] = useState<View>("all");
   const [unblock, setUnblock] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -82,8 +113,14 @@ export function WeekBoard({ data }: { data: BoardData }) {
   }
 
   function renderChip(cell: SlotCell | undefined, dock: BoardDock, slot: BoardSlot, date: string) {
-    const base = "flex h-7 w-full items-center gap-1.5 rounded px-2 text-xs transition-colors";
     if (!cell) return null;
+    const visible =
+      view === "all" ||
+      (view === "free" && cell.state === "free") ||
+      (view === "busy" && (cell.state === "taken" || cell.state === "mine" || !!cell.appointmentId));
+    if (!visible) return null;
+
+    const base = "flex min-h-[44px] w-full items-center gap-2 rounded-md px-1.5 py-1 text-left transition-all";
 
     if (cell.state === "free") {
       return (
@@ -92,23 +129,32 @@ export function WeekBoard({ data }: { data: BoardData }) {
           onClick={() => setSelected({ date, slot, dock })}
           className={cn(
             base,
-            "group border border-dashed border-emerald-300 bg-white text-emerald-700 hover:border-solid hover:border-emerald-500 hover:bg-emerald-50",
+            "group border border-dashed border-emerald-300 bg-white hover:-translate-y-px hover:border-solid hover:border-emerald-500 hover:bg-emerald-50 hover:shadow-sm",
           )}
           title={`Reservar ${dock.name} · ${formatTime(slot.startTime)}`}
+          aria-label={`Reservar ${dock.name} el ${date} a las ${formatTime(slot.startTime)}`}
         >
-          <span className="font-mono font-semibold text-emerald-800/70">{dock.code}</span>
-          <span className="truncate">Libre</span>
-          <Plus className="ml-auto h-3.5 w-3.5 shrink-0 opacity-0 transition group-hover:opacity-100" />
+          <DockBadge code={dock.code} className="bg-emerald-100 text-emerald-800" />
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate text-[12px] font-semibold text-emerald-800">Disponible</span>
+            <span className="block truncate text-[11px] text-emerald-700/70">{dock.name}</span>
+          </span>
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm transition group-hover:scale-110">
+            <Plus className="h-3.5 w-3.5" strokeWidth={3} />
+          </span>
         </button>
       );
     }
 
     if (cell.state === "mine" && cell.appointmentId && !staff) {
       return (
-        <Link href={`/citas/${cell.appointmentId}`} className={cn(base, "border-l-[3px] border-l-brand-500 bg-brand-50 font-medium text-brand-900 hover:bg-brand-100")}>
-          <span className="font-mono font-semibold opacity-60">{dock.code}</span>
-          <span className="truncate">Mi cita</span>
-          <CalendarCheck2 className="ml-auto h-3.5 w-3.5 shrink-0" />
+        <Link href={`/citas/${cell.appointmentId}`} className={cn(base, "border-l-4 border-l-brand-600 bg-brand-50 hover:bg-brand-100 hover:shadow-sm")}>
+          <DockBadge code={dock.code} className="bg-brand-600 text-white" />
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate text-[12px] font-semibold text-brand-900">Mi cita</span>
+            <span className="block truncate text-[11px] text-brand-700">Ver detalle</span>
+          </span>
+          <CalendarCheck2 className="h-4 w-4 shrink-0 text-brand-600" />
         </Link>
       );
     }
@@ -119,56 +165,54 @@ export function WeekBoard({ data }: { data: BoardData }) {
       return (
         <Link
           href={`/citas/${cell.appointmentId}`}
-          className={cn(base, "border-l-[3px] font-medium", TONE_CHIP[tone])}
+          className={cn(base, "border-l-4 hover:shadow-sm", TONE_CHIP[tone])}
           title={a ? `${a.code} · ${a.companyName} · ${a.vehiclePlate} · ${STATUS_META[a.status].label}` : undefined}
         >
-          <span className="shrink-0 font-mono font-semibold opacity-60">{dock.code}</span>
-          <span className="truncate">{a?.companyName ?? "Ocupado"}</span>
-          {a?.palletsQty != null && <span className="ml-auto shrink-0 tabular-nums opacity-60">{a.palletsQty}p</span>}
+          <DockBadge code={dock.code} className={TONE_BADGE[tone]} />
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate text-[12px] font-semibold">{a?.companyName ?? "Ocupado"}</span>
+            <span className="flex items-center gap-1 truncate text-[11px] opacity-80">
+              <Truck className="h-3 w-3 shrink-0" />
+              <span className="truncate">{a ? `${a.vehiclePlate} · ${STATUS_META[a.status].label}` : "Reservado"}</span>
+            </span>
+          </span>
+          {a?.palletsQty != null && <span className="shrink-0 self-start text-[10px] font-semibold tabular-nums opacity-70">{a.palletsQty} pal.</span>}
         </Link>
       );
     }
 
-    if (cell.state === "blocked") {
-      return staff && cell.blockId ? (
+    if (cell.state === "blocked" && staff && cell.blockId) {
+      return (
         <button
           type="button"
           onClick={() => setUnblock(cell.blockId)}
           className={cn(
             base,
-            "border-l-[3px] border-l-red-400 bg-[repeating-linear-gradient(45deg,rgb(254_226_226)_0,rgb(254_226_226)_5px,rgb(254_242_242)_5px,rgb(254_242_242)_10px)] text-red-800 hover:brightness-95",
+            "border-l-4 border-l-red-400 bg-[repeating-linear-gradient(45deg,rgb(254_226_226)_0,rgb(254_226_226)_5px,rgb(254_242_242)_5px,rgb(254_242_242)_10px)] text-red-800 hover:brightness-95",
           )}
           title="Clic para desbloquear"
         >
-          <span className="font-mono font-semibold opacity-60">{dock.code}</span>
-          <span className="truncate">Bloqueado</span>
-          <Ban className="ml-auto h-3.5 w-3.5 shrink-0" />
+          <DockBadge code={dock.code} className="bg-red-100 text-red-700" />
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate text-[12px] font-semibold">Bloqueado</span>
+            <span className="block truncate text-[11px] opacity-75">Clic para liberar</span>
+          </span>
+          <Ban className="h-4 w-4 shrink-0" />
         </button>
-      ) : (
-        <div className={cn(base, "bg-slate-100 text-slate-400")}>
-          <span className="font-mono font-semibold">{dock.code}</span>
-          <span className="truncate">No disponible</span>
-          <Lock className="ml-auto h-3 w-3 shrink-0" />
-        </div>
       );
     }
 
-    if (cell.state === "taken") {
+    if (cell.state === "blocked" || cell.state === "taken") {
       return (
         <div className={cn(base, "bg-slate-100 text-slate-400")}>
-          <span className="font-mono font-semibold">{dock.code}</span>
-          <span className="truncate">No disponible</span>
-          <Lock className="ml-auto h-3 w-3 shrink-0" />
+          <DockBadge code={dock.code} className="bg-slate-200 text-slate-500" />
+          <span className="min-w-0 flex-1 truncate text-[12px] font-medium">No disponible</span>
+          <Lock className="h-3.5 w-3.5 shrink-0" />
         </div>
       );
     }
 
-    return (
-      <div className={cn(base, "text-slate-300")}>
-        <span className="font-mono">{dock.code}</span>
-        <span className="truncate">—</span>
-      </div>
-    );
+    return null;
   }
 
   const weekEnd = addDays(data.weekStart, 6);
@@ -205,6 +249,23 @@ export function WeekBoard({ data }: { data: BoardData }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
+          <div role="radiogroup" aria-label="Mostrar" className="flex rounded-md border border-slate-300 bg-slate-50 p-0.5">
+            {VIEWS.map((v) => (
+              <button
+                key={v.value}
+                type="button"
+                role="radio"
+                aria-checked={view === v.value}
+                onClick={() => setView(v.value)}
+                className={cn(
+                  "h-8 rounded px-3 text-[13px] font-medium transition",
+                  view === v.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800",
+                )}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
           <div className="text-[13px] text-slate-500">
             Espacios libres: <span className="font-semibold tabular-nums text-emerald-700">{freeCount}</span>
           </div>
@@ -244,7 +305,7 @@ export function WeekBoard({ data }: { data: BoardData }) {
         <div className="px-6 py-16 text-center text-[13px] text-slate-500">No hay horarios configurados para esta semana.</div>
       ) : (
         <div className="overflow-x-auto">
-          <div className="grid min-w-[980px]" style={{ gridTemplateColumns: `88px repeat(${data.days.length}, minmax(150px, 1fr))` }}>
+          <div className="grid min-w-[1100px]" style={{ gridTemplateColumns: `92px repeat(${data.days.length}, minmax(180px, 1fr))` }}>
             {/* Cabecera */}
             <div className="sticky left-0 z-10 border-b border-r border-slate-200 bg-slate-50 px-3 py-2.5">
               <p className="label-caps">Hora</p>
@@ -260,13 +321,25 @@ export function WeekBoard({ data }: { data: BoardData }) {
                     isToday ? "bg-brand-50 shadow-[inset_0_2px_0_var(--color-brand-600)]" : "bg-slate-50",
                   )}
                 >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <p className={cn("text-[13px] font-semibold", isToday ? "text-brand-700" : "text-slate-900")}>
-                      {capitalize(formatWeekdayShort(d).toLowerCase())} {formatDayMonth(d)}
-                    </p>
-                    {isToday && <span className="text-[11px] font-medium text-brand-600">Hoy</span>}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="leading-tight">
+                      <p className={cn("text-[11px] font-semibold uppercase tracking-wider", isToday ? "text-brand-600" : "text-slate-500")}>
+                        {capitalize(formatWeekdayShort(d).toLowerCase())}
+                      </p>
+                      <p className={cn("text-base font-bold tabular-nums", isToday ? "text-brand-700" : "text-slate-900")}>{formatDayMonth(d)}</p>
+                    </div>
+                    {isToday && <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Hoy</span>}
                   </div>
-                  <p className={cn("text-xs tabular-nums", (s?.free ?? 0) > 0 ? "text-emerald-700" : "text-slate-400")}>{s?.free ?? 0} libres</p>
+                  <div className="mt-1.5 flex gap-1.5">
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums",
+                        (s?.free ?? 0) > 0 ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-500",
+                      )}
+                    >
+                      {s?.free ?? 0} libres
+                    </span>
+                  </div>
                 </div>
               );
             })}
@@ -275,11 +348,11 @@ export function WeekBoard({ data }: { data: BoardData }) {
             {data.slots.map((slot) => (
               <div key={slot.id} className="contents">
                 <div className="sticky left-0 z-10 border-b border-r border-slate-200 bg-white px-3 py-2">
-                  <p className="text-[13px] font-semibold tabular-nums text-slate-900">{formatTime(slot.startTime)}</p>
+                  <p className="text-sm font-bold tabular-nums text-slate-900">{formatTime(slot.startTime)}</p>
                   <p className="text-xs tabular-nums text-slate-400">{formatTime(slot.endTime)}</p>
                 </div>
                 {data.days.map((date) => (
-                  <div key={date} className={cn("space-y-1 border-b border-r border-slate-200 p-1.5 last:border-r-0", date === data.today && "bg-brand-50/40")}>
+                  <div key={date} className={cn("space-y-1.5 border-b border-r border-slate-200 p-2 last:border-r-0", date === data.today && "bg-brand-50/40")}>
                     {docks.map((dock) => (
                       <div key={dock.id}>{renderChip(index.get(cellKey(date, slot.id, dock.id)), dock, slot, date)}</div>
                     ))}

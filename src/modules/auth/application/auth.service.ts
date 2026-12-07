@@ -68,6 +68,14 @@ export class AuthService {
     return error ? fail(toUserMessage(error)) : ok(undefined);
   }
 
+  async setAvatar(url: string | null): Promise<Result> {
+    if (url !== null && (typeof url !== "string" || url.length > 500 || !/^https:\/\/.+\/storage\/v1\/object\/public\/avatars\//.test(url))) {
+      return fail("La imagen no es válida.");
+    }
+    const { error } = await this.profiles.setMyAvatar(url);
+    return error ? fail(toUserMessage(error, "No se pudo actualizar la foto de perfil.")) : ok(undefined);
+  }
+
   signOut() {
     return this.gateway.signOut();
   }

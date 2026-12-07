@@ -31,6 +31,9 @@ const MESSAGES: Record<string, string> = {
   NO_COMPANY: "Su usuario no está asociado a una empresa.",
   INVALID_NAME: "Ingrese un nombre válido.",
   FORBIDDEN: "No tiene permisos para realizar esta acción.",
+  INVALID_AVATAR: "La imagen no es válida.",
+  "Bucket not found": "La foto de perfil aún no está habilitada (falta aplicar la migración 0003).",
+  "Could not find the function public.set_my_avatar": "La foto de perfil aún no está habilitada (falta aplicar la migración 0003).",
   NOT_FOUND: "El registro no existe o no tiene acceso a él.",
   NOT_AUTHENTICATED: "Su sesión expiró. Inicie sesión nuevamente.",
   // Supabase Auth

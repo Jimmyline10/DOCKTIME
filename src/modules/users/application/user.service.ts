@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isAdmin, isStaff, type AccountStatus, type Role, type SessionUser } from "@/modules/auth/domain/user";
-import { passwordPolicy } from "@/modules/auth/domain/schemas";
+import { emailSchema, passwordPolicy, personNameSchema } from "@/modules/auth/domain/schemas";
 import { toUserMessage } from "@/shared/lib/errors";
 import { fail, ok, zodFieldErrors, type Result } from "@/shared/lib/result";
 
@@ -29,8 +29,8 @@ export interface UserProvisioner {
 }
 
 export const staffUserSchema = z.object({
-  fullName: z.string().trim().min(3, "Requerido").max(120),
-  email: z.string().trim().toLowerCase().pipe(z.email("Correo inválido")),
+  fullName: personNameSchema,
+  email: emailSchema,
   role: z.enum(["admin", "operator"]),
   password: passwordPolicy,
 });

@@ -26,8 +26,9 @@ export async function registerAction(_: FormState, fd: FormData): Promise<FormSt
   const { auth } = await getContainer();
   const res = await auth.register(Object.fromEntries(fd), `${env.siteUrl}/auth/confirm`);
   if (!res.ok) return { ...res, values: values(fd) };
-  if (!res.data.needsConfirmation) redirect("/panel");
-  return res;
+  // Siempre se exige confirmar el correo antes del primer ingreso.
+  if (!res.data.needsConfirmation) await auth.signOut();
+  return { ...res, values: { email: String(fd.get("email") ?? "").trim().toLowerCase() } };
 }
 
 export async function requestRecoveryAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -59,4 +60,11 @@ export async function updateProfileAction(_: FormState, fd: FormData): Promise<F
 export async function changePasswordAction(_: FormState, fd: FormData): Promise<FormState> {
   const { auth } = await getContainer();
   return auth.changePassword(Object.fromEntries(fd));
+}
+
+export async function setAvatarAction(url: string | null) {
+  const { auth } = await getContainer();
+  const res = await auth.setAvatar(url);
+  if (res.ok) revalidatePath("/", "layout");
+  return res;
 }

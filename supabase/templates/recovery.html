@@ -1,20 +1,32 @@
 <!-- Supabase → Authentication → Email Templates → "Reset Password"
-     Asunto sugerido: Código para restablecer su contraseña · DockTime -->
-<div style="background:#050a15;padding:32px 0;font-family:Segoe UI,Arial,sans-serif">
-  <table align="center" width="520" cellpadding="0" cellspacing="0" style="background:#0b1528;border:1px solid #1a2a4a;border-radius:14px">
-    <tr><td style="padding:28px 32px;border-bottom:1px solid #1a2a4a">
-      <span style="font-size:20px;font-weight:900;color:#fff">DOCK</span><span style="font-size:20px;font-weight:900;color:#34d37f">TIME</span>
-      <div style="font-size:11px;letter-spacing:2px;color:#8a9bb8;text-transform:uppercase">Gestión de recepción</div>
-    </td></tr>
-    <tr><td style="padding:32px">
-      <p style="color:#e6edf7;font-size:16px;font-weight:700;margin:0 0 8px">Restablecimiento de contraseña</p>
-      <p style="color:#8a9bb8;font-size:14px;line-height:1.6;margin:0 0 24px">
-        Recibimos una solicitud para restablecer la contraseña de su cuenta. Ingrese el siguiente código en el portal:
-      </p>
-      <div style="text-align:center;background:#08101f;border:1px solid #16b364;border-radius:10px;padding:18px;font-size:32px;font-weight:800;letter-spacing:10px;color:#fff;font-family:Consolas,monospace">{{ .Token }}</div>
-      <p style="color:#8a9bb8;font-size:12px;line-height:1.6;margin:24px 0 0">
-        El código expira en 1 hora. Si usted no solicitó este cambio, ignore este correo: su contraseña actual seguirá siendo válida.
-      </p>
-    </td></tr>
-  </table>
-</div>
+     Asunto: Restablecimiento de contraseña - DockTime
+     Diseño sobrio (fondo claro, sin imágenes, texto legible) para mejorar la entrega en bandeja principal. -->
+<!DOCTYPE html>
+<html lang="es">
+<body style="margin:0;padding:0;background:#f3f5f9;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f9;padding:32px 12px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;">
+  <tr><td align="center">
+    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+      <tr><td style="padding:24px 32px;border-bottom:3px solid #2450d8;">
+        <span style="font-size:18px;font-weight:700;color:#0f1a2e;">DockTime</span>
+        <span style="font-size:13px;color:#64748b;"> &nbsp;|&nbsp; Sistema de Gestión de Recepción</span>
+      </td></tr>
+      <tr><td style="padding:32px;color:#334155;font-size:15px;line-height:1.6;">
+        <p style="margin:0 0 16px;">Estimado(a) usuario(a):</p>
+        <p style="margin:0 0 16px;">Hemos recibido una solicitud para restablecer la contraseña de su cuenta en el portal DockTime. Para continuar, ingrese el siguiente código de verificación en la pantalla de recuperación:</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;">
+          <tr><td style="background:#eef4ff;border:1px solid #bfd3fe;border-radius:6px;padding:14px 28px;font-family:Consolas,'Courier New',monospace;font-size:26px;font-weight:700;letter-spacing:6px;color:#1d3791;">{{ .Token }}</td></tr>
+        </table>
+        <p style="margin:0 0 16px;">Este código es personal y tiene una vigencia de <strong>1 hora</strong>. Por su seguridad, no lo comparta con nadie; nuestro personal nunca se lo solicitará.</p>
+        <p style="margin:0;">Si usted no realizó esta solicitud, puede ignorar este mensaje: su contraseña actual seguirá siendo válida.</p>
+        <p style="margin:24px 0 0;">Atentamente,<br><strong>Equipo DockTime</strong><br><span style="color:#64748b;font-size:13px;">Área de Recepción · Centro de Distribución</span></p>
+      </td></tr>
+      <tr><td style="padding:16px 32px;background:#f8fafc;border-top:1px solid #e2e8f0;color:#94a3b8;font-size:12px;line-height:1.5;">
+        Este es un mensaje automático enviado a solicitud del titular de la cuenta. Por favor, no responda a este correo.<br>
+        DockTime · Plataforma de agendamiento de citas de recepción de proveedores.
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>
