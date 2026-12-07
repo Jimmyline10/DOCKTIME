@@ -55,9 +55,35 @@ export function Field({
   );
 }
 
-type InputProps = InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean; icon?: ReactNode };
+type InputProps = InputHTMLAttributes<HTMLInputElement> & {
+  invalid?: boolean;
+  icon?: ReactNode;
+  /** Ícono en un bloque separado a la izquierda (formularios de acceso). */
+  segmented?: boolean;
+  /** Contenido a la derecha dentro del campo (p. ej. botón de mostrar contraseña). */
+  trailing?: ReactNode;
+};
 
-export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ invalid, icon, className, ...props }, ref) {
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ invalid, icon, segmented, trailing, className, ...props }, ref) {
+  if (segmented) {
+    return (
+      <div
+        className={cn(
+          "flex h-12 overflow-hidden rounded-lg border bg-white shadow-[var(--shadow-xs)] transition-[border-color,box-shadow] focus-within:ring-[3px]",
+          invalid ? "border-red-400 focus-within:border-red-500 focus-within:ring-red-500/15" : "border-slate-300 focus-within:border-brand-500 focus-within:ring-brand-500/15",
+        )}
+      >
+        {icon && <span className="flex w-12 shrink-0 items-center justify-center border-r border-slate-200 text-slate-500 [&_svg]:h-[18px] [&_svg]:w-[18px]">{icon}</span>}
+        <input
+          ref={ref}
+          aria-invalid={invalid}
+          className={cn("min-w-0 flex-1 bg-transparent px-3.5 text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none", className)}
+          {...props}
+        />
+        {trailing && <span className="flex shrink-0 items-center border-l border-slate-200">{trailing}</span>}
+      </div>
+    );
+  }
   if (icon) {
     return (
       <div className="relative">

@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useActionState } from "react";
-import { Mail } from "lucide-react";
-import { Field, Input, Label } from "@/shared/ui/form";
+import { ArrowRight, LogIn, Mail } from "lucide-react";
+import { Input, Label } from "@/shared/ui/form";
 import { Alert } from "@/shared/ui/primitives";
 import { signInAction, type FormState } from "../actions";
 import { PasswordInput } from "./password-input";
@@ -17,7 +17,11 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
       <input type="hidden" name="next" value={next ?? ""} />
       {notice && <Alert tone="green">{notice}</Alert>}
       {state && !state.ok && <Alert tone="red">{state.error}</Alert>}
-      <Field label="Correo electrónico" htmlFor="email" error={fe?.email}>
+
+      <div>
+        <Label htmlFor="email" className="!mb-2 !text-[15px] !font-semibold !text-slate-900">
+          Correo electrónico
+        </Label>
         <Input
           id="email"
           name="email"
@@ -25,26 +29,30 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
           autoComplete="email"
           placeholder="usuario@empresa.com"
           defaultValue={state?.values?.email}
-          icon={<Mail className="h-4 w-4" />}
+          icon={<Mail />}
+          segmented
           invalid={!!fe?.email}
-          className="h-10"
           required
         />
-      </Field>
+        {fe?.email && <p className="mt-1 text-xs text-red-600">{fe.email}</p>}
+      </div>
+
       <div>
-        <div className="mb-1.5 flex items-center justify-between">
-          <Label htmlFor="password" className="!mb-0">
-            Contraseña
-          </Label>
-          <Link href="/recuperar" className="text-[13px] font-medium text-brand-600 hover:text-brand-700 hover:underline">
-            ¿Olvidó su contraseña?
-          </Link>
-        </div>
-        <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Ingrese su contraseña" invalid={!!fe?.password} className="h-10" required />
+        <Label htmlFor="password" className="!mb-2 !text-[15px] !font-semibold !text-slate-900">
+          Contraseña
+        </Label>
+        <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Ingrese su contraseña" segmented invalid={!!fe?.password} required />
         {fe?.password && <p className="mt-1 text-xs text-red-600">{fe.password}</p>}
       </div>
-      <SubmitButton size="lg" className="w-full">
-        Ingresar
+
+      <div className="flex justify-end">
+        <Link href="/recuperar" className="text-sm font-medium text-brand-600 hover:text-brand-700 hover:underline">
+          ¿Olvidó su contraseña?
+        </Link>
+      </div>
+
+      <SubmitButton size="lg" className="!h-12 w-full !rounded-lg !bg-brand-700 !text-base shadow-lg shadow-brand-700/25 hover:!bg-brand-800">
+        <LogIn className="h-[18px] w-[18px]" /> Ingresar <ArrowRight className="h-4 w-4" />
       </SubmitButton>
     </form>
   );
