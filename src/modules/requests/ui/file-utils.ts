@@ -13,14 +13,50 @@ async function sniff(file: File): Promise<AllowedMime | null> {
   return null;
 }
 
-export async function validateDocFile(file: File): Promise<{ ok: true; mime: AllowedMime } | { ok: false; error: string }> {
+/** Fotos más grandes que esto se reducen antes de subir (las del celular pesan 3–8 MB). */
+const COMPRESS_FROM_BYTES = 700 * 1024;
+const MAX_SIDE = 2200;
+/** Se acepta una foto original más pesada porque se comprime antes de subir. */
+const MAX_RAW_IMAGE_MB = 40;
+
+/**
+ * Reduce una foto a máx. 2200 px y la guarda como JPG de buena calidad (legible para DNI, licencias, etc.).
+ * Si no se puede o no conviene, devuelve el archivo original.
+ */
+async function compressImage(file: File, mime: AllowedMime): Promise<{ file: File; mime: AllowedMime }> {
+  if (mime === "application/pdf" || file.size < COMPRESS_FROM_BYTES || typeof createImageBitmap !== "function") return { file, mime };
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return { file, mime };
+    ctx.fillStyle = "#ffffff"; // PNG con transparencia -> fondo blanco
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.85));
+    if (!blob || blob.size >= file.size) return { file, mime };
+    const name = file.name.replace(/\.(jpe?g|png)$/i, "") + ".jpg";
+    return { file: new File([blob], name, { type: "image/jpeg" }), mime: "image/jpeg" };
+  } catch {
+    return { file, mime };
+  }
+}
+
+export async function validateDocFile(file: File): Promise<{ ok: true; mime: AllowedMime; file: File } | { ok: false; error: string }> {
   if (file.size === 0) return { ok: false, error: "El archivo está vacío." };
-  if (file.size > MAX_DOC_MB * 1024 * 1024) return { ok: false, error: `El archivo supera ${MAX_DOC_MB} MB.` };
   if (file.name.length > 150) return { ok: false, error: "El nombre del archivo es demasiado largo." };
   if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) return { ok: false, error: "Solo se permiten archivos PDF, JPG o PNG." };
+  const isImage = /\.(jpe?g|png)$/i.test(file.name);
+  if (file.size > (isImage ? MAX_RAW_IMAGE_MB : MAX_DOC_MB) * 1024 * 1024) return { ok: false, error: `El archivo supera ${isImage ? MAX_RAW_IMAGE_MB : MAX_DOC_MB} MB.` };
   const mime = await sniff(file);
   if (!mime) return { ok: false, error: "El archivo no es un PDF o imagen válido (puede estar dañado o renombrado)." };
-  return { ok: true, mime };
+  const out = await compressImage(file, mime);
+  if (out.file.size > MAX_DOC_MB * 1024 * 1024) return { ok: false, error: `El archivo supera ${MAX_DOC_MB} MB.` };
+  return { ok: true, mime: out.mime, file: out.file };
 }
 
 export const extFor = (mime: AllowedMime) => (mime === "application/pdf" ? "pdf" : mime === "image/png" ? "png" : "jpg");

@@ -83,7 +83,6 @@ export function RequestDataForm({
           return;
         }
         toast.success("Datos actualizados");
-        router.refresh();
       } else {
         const res = await createRequestAction(values);
         if (!res.ok) {

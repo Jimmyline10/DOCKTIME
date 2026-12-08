@@ -200,6 +200,17 @@ export async function registerDocumentAction(raw: unknown): Promise<Result> {
   const d = parsed.data;
   if (!d.filePath.startsWith(`${user.company.id}/${d.requestId}/`)) return fail("Ruta de archivo inválida");
   const sb = await createSupabaseServerClient();
+  // Reemplazo en el mismo viaje: se retira el documento anterior (si no está aprobado) antes de registrar el nuevo.
+  if (d.replaceDocId) {
+    const { data: old, error: delErr } = await sb
+      .from("request_documents")
+      .delete()
+      .eq("id", d.replaceDocId)
+      .eq("request_id", d.requestId)
+      .select("file_path");
+    if (delErr || !old?.length) return fail(dbError(delErr, "No se puede reemplazar este documento."));
+    await sb.storage.from(REQUEST_BUCKET).remove([(old[0] as { file_path: string }).file_path]);
+  }
   const multi = d.ownerKind === "cargo" && (d.docKind === "factura" || d.docKind === "guia_remision");
   if (multi) {
     const { count } = await sb
@@ -316,9 +327,15 @@ export async function approveAllDocumentsAction(requestId: string, scope?: z.inf
   if (sc.data?.visitorId) q = q.eq("visitor_id", sc.data.visitorId);
   if (sc.data?.vehicleId) q = q.eq("vehicle_id", sc.data.vehicleId);
   const { data } = await q;
-  for (const d of data ?? []) {
-    const { error } = await sb.rpc("review_request_document", { p_doc_id: (d as { id: string }).id, p_approve: true, p_reason: null });
-    if (error) return fail(dbError(error, "No se pudo aprobar todos los documentos."));
+  const ids = (data ?? []).map((d) => (d as { id: string }).id);
+  // En lotes paralelos: una solicitud con 20 documentos ya no espera 20 viajes seguidos a la base.
+  for (let i = 0; i < ids.length; i += 8) {
+    const results = await Promise.all(ids.slice(i, i + 8).map((id) => sb.rpc("review_request_document", { p_doc_id: id, p_approve: true, p_reason: null })));
+    const failed = results.find((r) => r.error);
+    if (failed) {
+      refresh(requestId);
+      return fail(dbError(failed.error, "No se pudo aprobar todos los documentos."));
+    }
   }
   refresh(requestId);
   return ok({ count: data?.length ?? 0 });

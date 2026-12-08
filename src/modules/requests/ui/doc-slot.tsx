@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Ban, Check, CircleCheck, Eye, FileUp, Loader2, Trash2, Upload, X } from "lucide-react";
 import { docNumberError } from "@/modules/appointments/domain/booking-rules";
@@ -40,7 +39,6 @@ export interface DocSlotProps {
 
 /** Una fila de documento: cargar con vista previa, ver, eliminar y revisar. */
 export function DocSlot(p: DocSlotProps) {
-  const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [pick, setPick] = useState<{ file: File; mime: AllowedMime } | null>(null);
   const [docNumber, setDocNumber] = useState("");
@@ -49,6 +47,7 @@ export function DocSlot(p: DocSlotProps) {
   const [reject, setReject] = useState(false);
   const [reason, setReason] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const [pending, start] = useTransition();
 
   const doc = p.doc;
@@ -57,11 +56,12 @@ export function DocSlot(p: DocSlotProps) {
   async function onPick(file: File | undefined) {
     if (input.current) input.current.value = "";
     if (!file) return;
-    const v = await validateDocFile(file);
+    setPreparing(true);
+    const v = await validateDocFile(file).finally(() => setPreparing(false));
     if (!v.ok) return void toast.error(v.error);
     setDocNumber("");
     setNumberError(undefined);
-    setPick({ file, mime: v.mime });
+    setPick({ file: v.file, mime: v.mime });
   }
 
   async function upload() {
@@ -80,15 +80,9 @@ export function DocSlot(p: DocSlotProps) {
       const path = `${p.companyId}/${p.requestId}/${crypto.randomUUID()}.${extFor(pick.mime)}`;
       const up = await sb.storage.from(REQUEST_BUCKET).upload(path, pick.file, { contentType: pick.mime, upsert: false, cacheControl: "3600" });
       if (up.error) throw new Error("No se pudo subir el archivo. Verifique su conexión e intente nuevamente.");
-      // Reemplazo: el archivo nuevo ya está arriba; recién ahora se retira el anterior (si no está aprobado).
-      if (doc) {
-        const del = await deleteDocumentAction(p.requestId, doc.id);
-        if (!del.ok) {
-          await sb.storage.from(REQUEST_BUCKET).remove([path]);
-          throw new Error(del.error);
-        }
-      }
+      // Reemplazo: el archivo nuevo ya está arriba; el servidor retira el anterior y registra el nuevo en un solo paso.
       const res = await registerDocumentAction({
+        replaceDocId: doc?.id,
         requestId: p.requestId,
         ownerKind: p.ownerKind,
         visitorId: p.visitorId ?? null,
@@ -106,7 +100,6 @@ export function DocSlot(p: DocSlotProps) {
       }
       toast.success(`${DOC_LABEL[p.kind]} cargado`);
       setPick(null);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "No se pudo cargar el documento");
     } finally {
@@ -129,7 +122,6 @@ export function DocSlot(p: DocSlotProps) {
       const res = await deleteDocumentAction(p.requestId, doc.id);
       if (res.ok) {
         toast.success("Documento eliminado");
-        router.refresh();
       } else toast.error(res.error);
     });
   }
@@ -143,7 +135,6 @@ export function DocSlot(p: DocSlotProps) {
         setReject(false);
         setReason("");
         setView(null);
-        router.refresh();
       } else toast.error(res.error);
     });
   }
@@ -204,11 +195,12 @@ export function DocSlot(p: DocSlotProps) {
             <button
               type="button"
               onClick={() => input.current?.click()}
+              disabled={preparing}
               className={cn(iconBtn, doc ? "text-slate-500 hover:bg-slate-100 hover:text-brand-700" : "bg-brand-600 text-white shadow-sm hover:bg-brand-700")}
               title={doc ? "Reemplazar archivo" : "Cargar archivo"}
               aria-label={doc ? "Reemplazar archivo" : "Cargar archivo"}
             >
-              <Upload className="h-4 w-4" />
+              {preparing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
             </button>
           </>
         )}

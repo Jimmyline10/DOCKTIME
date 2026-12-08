@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { UserCheck } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { normalizePlate } from "@/modules/appointments/domain/plate";
 import { Button } from "@/shared/ui/button";
@@ -31,7 +30,6 @@ export function VisitorModal({
   defaultType: VisitorType;
   hasMain: boolean;
 }) {
-  const router = useRouter();
   const blank = { dni: "", fullName: "", phone: "", email: "", visitorType: defaultType as string };
   const [v, setV] = useState(blank);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -67,7 +65,6 @@ export function VisitorModal({
       }
       toast.success(`${VISITOR_TYPE_LABEL[v.visitorType as VisitorType]} agregado. Cargue sus documentos.`);
       close();
-      router.refresh();
     });
   }
 
@@ -150,7 +147,6 @@ export function VehicleModal({
   /** Conductores de la solicitud (el principal primero) y si ya manejan otro vehículo. */
   drivers: { id: string; fullName: string; busy?: boolean }[];
 }) {
-  const router = useRouter();
   // Conductor automático: el primero libre (o el principal si todos ya tienen vehículo).
   const autoDriver = (drivers.find((d) => !d.busy) ?? drivers[0])?.id ?? "";
   const blank = { plate: "", vehicleKind: "vehiculo" as string, driverId: autoDriver };
@@ -191,7 +187,6 @@ export function VehicleModal({
       }
       toast.success("Unidad agregada. Cargue sus documentos.");
       close();
-      router.refresh();
     });
   }
 

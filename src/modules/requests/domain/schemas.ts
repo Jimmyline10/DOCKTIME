@@ -88,6 +88,8 @@ export const documentSchema = z
     ownerKind: z.enum(["visitor", "vehicle", "cargo"]),
     visitorId: z.uuid().nullable().optional(),
     vehicleId: z.uuid().nullable().optional(),
+    /** Documento que se reemplaza (se elimina en el mismo paso). */
+    replaceDocId: z.uuid().optional(),
     docKind: z.enum([
       "dni",
       "licencia",

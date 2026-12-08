@@ -2,7 +2,6 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   AlertTriangle,
@@ -114,7 +113,6 @@ export function RequestWorkspace({
   /** Pestaña recordada en la URL (?tab=…): se mantiene al guardar, refrescar o agregar registros. */
   initialTab?: string;
 }) {
-  const router = useRouter();
   const editable = !staff && (r.status === "draft" || r.status === "observed");
   const reviewable = staff && r.status === "in_review";
   const [tab, setTab] = useState<Tab>(() => (isRequestTab(initialTab) ? initialTab : editable && r.visitors.length === 0 ? "personas" : "datos"));
@@ -151,7 +149,6 @@ export function RequestWorkspace({
       if (res.ok) {
         toast.success(okMsg);
         after?.();
-        router.refresh();
       } else toast.error((res as { error: string }).error);
     });
 
