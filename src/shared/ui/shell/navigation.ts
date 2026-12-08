@@ -1,6 +1,6 @@
 import type { Role } from "@/modules/auth/domain/user";
 
-export type NavIcon = "home" | "download" | "requests" | "dashboard" | "calendar" | "list" | "building" | "users" | "settings" | "profile";
+export type NavIcon = "home" | "download" | "scan" | "requests" | "dashboard" | "calendar" | "list" | "building" | "users" | "settings" | "profile";
 
 export interface NavItem {
   href: string;
@@ -19,6 +19,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/solicitudes", label: "Mis solicitudes", icon: "requests", roles: ["supplier"], section: "operacion" },
   { href: "/agenda", label: "Agenda", icon: "calendar", roles: ["admin", "operator", "supplier"], section: "operacion" },
   { href: "/citas", label: "Citas", icon: "list", roles: ["admin", "operator"], section: "operacion" },
+  { href: "/escanear", label: "Escanear QR", icon: "scan", roles: ["admin", "operator"], section: "operacion" },
   { href: "/citas", label: "Mis citas", icon: "list", roles: ["supplier"], section: "operacion" },
   { href: "/proveedores", label: "Proveedores", icon: "building", roles: ["admin", "operator"], section: "administracion" },
   { href: "/usuarios", label: "Usuarios", icon: "users", roles: ["admin"], section: "administracion" },

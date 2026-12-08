@@ -14,7 +14,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Search,
+  ScanQrCode,
   Settings,
   UserCog,
   Users,
@@ -33,6 +33,7 @@ import { breadcrumbFor, isActivePath, navFor, SECTION_LABEL, type NavIcon } from
 const ICONS: Record<NavIcon, LucideIcon> = {
   home: House,
   download: Download,
+  scan: ScanQrCode,
   dashboard: LayoutDashboard,
   requests: FileCheck2,
   calendar: CalendarDays,
@@ -144,34 +145,6 @@ function SidebarContent({
         {!collapsed && <p className="mt-2 text-center text-[10.5px] text-slate-400">Vega Connect · v2.0</p>}
       </div>
     </div>
-  );
-}
-
-/** Buscador global de la barra superior: busca citas por código, placa o conductor. */
-function GlobalSearch() {
-  const router = useRouter();
-  const [q, setQ] = useState("");
-  return (
-    <form
-      role="search"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const term = q.trim().slice(0, 60);
-        router.push(term ? `/citas?q=${encodeURIComponent(term)}` : "/citas");
-      }}
-      className="relative w-full max-w-md"
-    >
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-      <input
-        type="search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        maxLength={60}
-        placeholder="Buscar cita por código, placa o conductor…"
-        aria-label="Buscar citas"
-        className="h-9 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-3 text-[13px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:bg-white focus:ring-4 focus:ring-brand-100"
-      />
-    </form>
   );
 }
 
@@ -318,9 +291,6 @@ export function AppShell({ userId, role, fullName, email, avatarUrl, companyName
             <span className="truncate text-[15px] font-bold text-slate-900 sm:hidden">
               Vega <span className="text-brand-600">Connect</span>
             </span>
-          </div>
-          <div className="hidden flex-1 justify-center px-2 md:flex">
-            <GlobalSearch />
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3">
             <NotificationBell userId={userId} />

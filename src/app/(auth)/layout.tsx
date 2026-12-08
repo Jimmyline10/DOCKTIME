@@ -27,7 +27,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="absolute inset-0 hidden bg-brand-600 lg:block" style={{ clipPath: DIAGONAL, transform: "translateX(-14px)" }} aria-hidden />
           <div className="absolute inset-0 hidden bg-gradient-to-br from-white via-white to-brand-50 lg:block" style={{ clipPath: DIAGONAL }} aria-hidden />
 
-          <div className="relative flex items-center justify-between gap-4 lg:flex-row-reverse">
+          <div className="relative flex items-center justify-center gap-4 lg:justify-end">
             <div className="flex items-center gap-2.5">
               <LogoMark className="h-11 w-11 rounded-xl shadow-md" />
               <div className="leading-none">
@@ -37,15 +37,15 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 <p className="mt-1 text-[12px] text-white/80 lg:text-slate-500">Portal de Proveedores</p>
               </div>
             </div>
-            <p className="hidden items-center gap-1.5 text-[12px] text-slate-500 sm:flex">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" /> <span className="text-white/85 lg:text-slate-500">Conexión segura</span>
-            </p>
           </div>
 
           <div className="relative flex flex-1 items-center justify-center py-6 lg:justify-end">
             <div className="w-full max-w-[500px] rounded-2xl border border-white/60 bg-white/[0.97] p-6 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.55)] backdrop-blur sm:p-9 lg:border-slate-200/80 lg:shadow-[0_24px_60px_-24px_rgb(15_26_46/0.35)] has-[.auth-wide]:max-w-[700px]">
               <span className="mb-6 block h-1 w-14 rounded-full bg-brand-600" />
               {children}
+              <p className="mt-6 flex items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-[12px] font-medium text-slate-500">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" /> Conexión segura y cifrada
+              </p>
             </div>
           </div>
 
