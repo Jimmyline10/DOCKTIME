@@ -13,11 +13,11 @@ export const metadata: Metadata = {
   description: "Portal de proveedores de Vega: solicitudes, documentos y citas de entrega.",
   robots: { index: false, follow: false },
   applicationName: "Vega Connect",
-  appleWebApp: { capable: true, title: "Vega Connect", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Vega Connect", statusBarStyle: "black" },
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#e30613", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#111827", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

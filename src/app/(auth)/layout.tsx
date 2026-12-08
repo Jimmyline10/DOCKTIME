@@ -27,7 +27,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="absolute inset-0 hidden bg-brand-600 lg:block" style={{ clipPath: DIAGONAL, transform: "translateX(-14px)" }} aria-hidden />
           <div className="absolute inset-0 hidden bg-gradient-to-br from-white via-white to-brand-50 lg:block" style={{ clipPath: DIAGONAL }} aria-hidden />
 
-          <div className="relative flex items-center gap-4 px-6 sm:justify-center sm:px-0 lg:justify-end">
+          <div className="relative flex items-center gap-4 px-6 sm:justify-center sm:px-0">
             <div className="flex items-center gap-2.5">
               <LogoMark className="h-11 w-11 rounded-xl shadow-md" />
               <div className="leading-none">
@@ -49,7 +49,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </p>
           </div>
 
-          <div className="relative flex flex-1 items-end justify-center sm:items-center sm:py-6 lg:justify-end">
+          <div className="relative flex flex-1 items-end justify-center sm:items-center sm:py-6">
             <div className="w-full min-h-[64dvh] rounded-t-[30px] bg-white px-6 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-7 shadow-[0_-18px_50px_-20px_rgb(0_0_0/0.6)] sm:min-h-0 sm:max-w-[500px] sm:rounded-2xl sm:border sm:border-white/60 sm:bg-white/[0.97] sm:p-9 sm:shadow-[0_24px_60px_-20px_rgb(0_0_0/0.55)] sm:backdrop-blur lg:border-slate-200/80 lg:shadow-[0_24px_60px_-24px_rgb(15_26_46/0.35)] has-[.auth-wide]:max-w-[700px]">
               <span className="mx-auto -mt-3 mb-5 block h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" />
               <span className="mb-6 hidden h-1 w-14 rounded-full bg-brand-600 sm:block" />
@@ -61,7 +61,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
 
-          <p className="relative hidden text-center text-xs text-white/75 sm:block lg:text-right lg:text-slate-400">© {year} Vega · Vega Connect. Todos los derechos reservados.</p>
+          <p className="relative hidden text-center text-xs text-white/75 sm:block lg:text-slate-400">© {year} Vega · Vega Connect. Todos los derechos reservados.</p>
         </main>
 
         {/* Columna institucional sobre la fotografía (izquierda) */}
