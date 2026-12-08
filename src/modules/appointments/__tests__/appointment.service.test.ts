@@ -35,6 +35,7 @@ const validBooking = {
   slotDate: "2026-12-08",
   vehiclePlate: "abc123",
   driverName: "Juan Pérez",
+  driverDocument: "45678912",
   helpers: [{ fullName: "Pedro Ruiz" }],
   palletsQty: "15",
   category: "ABARROTES",

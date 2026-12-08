@@ -93,6 +93,7 @@ export interface AppointmentDetail extends Appointment {
   helpers: AppointmentHelper[];
   documents: AppointmentDocument[];
   history: StatusHistoryEntry[];
+  driverLicense: string | null;
 }
 
 export interface AppointmentFilters {

@@ -106,7 +106,8 @@ export default async function AppointmentDetailPage({ params }: { params: Promis
               <CardHeader title="Transporte" />
               <dl className="grid gap-5 p-5 sm:grid-cols-2">
                 <DataItem label="Placa del vehículo" value={a.vehiclePlate} mono />
-                <DataItem label="DNI / Licencia" value={a.driverDocument} mono />
+                <DataItem label="DNI del conductor" value={a.driverDocument} mono />
+                <DataItem label="Licencia de conducir" value={a.driverLicense} mono />
                 <DataItem label="Conductor" value={a.driverName} className="sm:col-span-2" />
               </dl>
             </Card>

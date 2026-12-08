@@ -53,7 +53,7 @@ export class SupabaseAppointmentRepository implements AppointmentReader, Appoint
     if (error) throw error;
     if (!data) return null;
 
-    const [helpers, docs, history] = await Promise.all([
+    const [helpers, docs, history, license] = await Promise.all([
       this.sb.from("appointment_helpers").select("id, full_name, document").eq("appointment_id", id).order("created_at"),
       this.sb
         .from("appointment_documents")
@@ -67,10 +67,13 @@ export class SupabaseAppointmentRepository implements AppointmentReader, Appoint
         .eq("appointment_id", id)
         .order("created_at", { ascending: true })
         .returns<HistoryRow[]>(),
+      // Columna agregada en 0005; si aún no existe, simplemente no se muestra.
+      this.sb.from("appointments").select("driver_license").eq("id", id).maybeSingle<{ driver_license: string | null }>(),
     ]);
 
     return {
       ...toAppointment(data),
+      driverLicense: license.error ? null : (license.data?.driver_license ?? null),
       createdByName: data.creator?.full_name ?? null,
       helpers: (helpers.data ?? []).map((h) => ({ id: h.id, fullName: h.full_name, document: h.document })),
       documents: (docs.data ?? []).map(toDocument),
@@ -88,7 +91,7 @@ export class SupabaseAppointmentRepository implements AppointmentReader, Appoint
   }
 
   async book(input: BookingInput): Promise<string> {
-    const { data, error } = await this.sb.rpc("book_appointment", {
+    const args = {
       p_dock_id: input.dockId,
       p_time_slot_id: input.timeSlotId,
       p_slot_date: input.slotDate,
@@ -107,7 +110,14 @@ export class SupabaseAppointmentRepository implements AppointmentReader, Appoint
         file_size: d.fileSize,
       })),
       p_company_id: input.companyId ?? null,
-    });
+    };
+    // 0005 agrega p_driver_license. Si aún no se aplicó, se reintenta con la firma anterior
+    // y la licencia se conserva en la observación para no perder el dato.
+    let { data, error } = await this.sb.rpc("book_appointment", { ...args, p_driver_license: input.driverLicense ?? null });
+    if (error && (error.code === "PGRST202" || /p_driver_license/.test(error.message))) {
+      const notes = input.driverLicense ? [`Licencia: ${input.driverLicense}`, args.p_notes].filter(Boolean).join(" · ") : args.p_notes;
+      ({ data, error } = await this.sb.rpc("book_appointment", { ...args, p_notes: notes }));
+    }
     if (error) throw error;
     return data as string;
   }

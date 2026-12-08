@@ -1,47 +1,76 @@
 import { z } from "zod";
 import { APPOINTMENT_STATUSES } from "./appointment";
-import { isValidPlate, normalizePlate } from "./plate";
+import { normalizePlate } from "./plate";
+import { collapse, dniError, docNumberError, licenseError, notesError, palletsError, personError, plateError } from "./booking-rules";
 
 const optionalText = (max: number) => z.string().trim().max(max).optional().or(z.literal("").transform(() => undefined));
 
-export const bookingDocumentSchema = z.object({
-  docType: z.enum(["invoice", "guide"]),
-  docNumber: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .min(4, "Número de documento inválido")
-    .max(30)
-    .regex(/^[A-Z0-9-]+$/, "Use solo letras, números y guiones (ej. F001-00012345)"),
-  filePath: z.string().min(1),
-  fileName: z.string().min(1).max(200),
-  fileSize: z.number().int().nonnegative(),
-});
+/** Convierte una regla "devuelve mensaje o null" en una validación zod. */
+const rule = (check: (v: string) => string | null) =>
+  z.string().superRefine((v, ctx) => {
+    const msg = check(v);
+    if (msg) ctx.addIssue({ code: "custom", message: msg });
+  });
 
-export const bookingSchema = z.object({
-  dockId: z.uuid(),
-  timeSlotId: z.uuid(),
-  slotDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  companyId: z.uuid().optional(),
-  vehiclePlate: z
-    .string()
-    .transform(normalizePlate)
-    .refine(isValidPlate, "Placa inválida (ej. ABC-123)"),
-  driverName: z.string().trim().min(3, "Ingrese el nombre del conductor").max(120),
-  driverDocument: optionalText(15),
-  helpers: z
-    .array(
-      z.object({
-        fullName: z.string().trim().min(3, "Ingrese el nombre del estibador").max(120),
-        document: optionalText(15),
-      }),
-    )
-    .max(10, "Máximo 10 estibadores"),
-  palletsQty: z.coerce.number().int("Debe ser un número entero").min(1, "Mínimo 1").max(999, "Máximo 999"),
-  category: z.string().trim().min(2, "Seleccione una categoría").max(60),
-  notes: optionalText(500),
-  documents: z.array(bookingDocumentSchema).max(20, "Máximo 20 documentos"),
-});
+const optionalDni = z
+  .string()
+  .optional()
+  .transform((v) => v?.trim() ?? "")
+  .pipe(rule((v) => dniError(v, false)))
+  .transform((v) => v || undefined);
+
+export const bookingDocumentSchema = z
+  .object({
+    docType: z.enum(["invoice", "guide"]),
+    docNumber: z.string().trim().toUpperCase(),
+    filePath: z.string().min(1).max(300),
+    fileName: z.string().min(1).max(200).regex(/\.pdf$/i, "Solo archivos PDF"),
+    fileSize: z.number().int().positive("El archivo está vacío"),
+  })
+  .superRefine((d, ctx) => {
+    const msg = docNumberError(d.docType, d.docNumber);
+    if (msg) ctx.addIssue({ code: "custom", path: ["docNumber"], message: msg });
+  });
+
+export const bookingSchema = z
+  .object({
+    dockId: z.uuid(),
+    timeSlotId: z.uuid(),
+    slotDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    companyId: z.uuid().optional(),
+    vehiclePlate: z.string().transform(normalizePlate).pipe(rule(plateError)),
+    driverName: z.string().transform(collapse).pipe(rule((v) => personError(v, "el nombre del conductor"))),
+    driverDocument: z.string().trim().pipe(rule((v) => dniError(v, true))),
+    driverLicense: z
+      .string()
+      .optional()
+      .transform((v) => v?.trim().toUpperCase() ?? "")
+      .pipe(rule(licenseError))
+      .transform((v) => v || undefined),
+    helpers: z
+      .array(
+        z.object({
+          fullName: z.string().transform(collapse).pipe(rule((v) => personError(v, "el nombre del estibador"))),
+          document: optionalDni,
+        }),
+      )
+      .max(10, "Máximo 10 estibadores"),
+    palletsQty: z.union([z.string(), z.number()]).transform(String).pipe(rule(palletsError)).transform(Number),
+    category: z.string().trim().min(2, "Seleccione una categoría").max(60),
+    notes: z.string().optional().transform((v) => v?.trim() ?? "").pipe(rule(notesError)).transform((v) => v || undefined),
+    documents: z.array(bookingDocumentSchema).max(20, "Máximo 20 documentos"),
+  })
+  .superRefine((d, ctx) => {
+    // Sin DNI repetidos entre conductor y estibadores.
+    const dnis = [d.driverDocument, ...d.helpers.map((h) => h.document)].filter(Boolean);
+    if (new Set(dnis).size !== dnis.length) ctx.addIssue({ code: "custom", path: ["helpers"], message: "Hay DNI repetidos entre conductor y estibadores" });
+    // Sin estibadores repetidos.
+    const names = d.helpers.map((h) => h.fullName.toUpperCase());
+    if (new Set(names).size !== names.length) ctx.addIssue({ code: "custom", path: ["helpers"], message: "Hay estibadores repetidos" });
+    // Sin comprobantes repetidos.
+    const docs = d.documents.map((x) => `${x.docType}:${x.docNumber}`);
+    if (new Set(docs).size !== docs.length) ctx.addIssue({ code: "custom", path: ["documents"], message: "Hay comprobantes repetidos" });
+  });
 
 export type BookingInput = z.infer<typeof bookingSchema>;
 
