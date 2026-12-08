@@ -12,6 +12,7 @@ import { Modal } from "@/shared/ui/modal";
 import { STATUS_META, type AppointmentStatus, type Tone } from "../../domain/appointment";
 import { cellKey, indexCells, type SlotCell } from "../../domain/availability";
 import { unblockSlotAction } from "../actions";
+import { ScheduleRequestModal } from "@/modules/requests/ui/schedule-modal";
 import { BookingModal, type SelectedSlot } from "./booking-modal";
 import type { BoardData, BoardDock, BoardSlot } from "./board-types";
 
@@ -106,7 +107,8 @@ export function WeekBoard({ data }: { data: BoardData }) {
   const weekBooked = days.reduce((n, d) => n + d.booked, 0);
   const weekFree = days.reduce((n, d) => n + d.free, 0);
 
-  const go = (week: string) => router.push(`/agenda?semana=${week}`);
+  const go = (week: string) =>
+    router.push(`/agenda?semana=${week}${data.activeRequestId ? `&solicitud=${data.activeRequestId}` : ""}`);
   const weekEnd = addDays(data.weekStart, 6);
 
   async function confirmUnblock() {
@@ -219,7 +221,7 @@ export function WeekBoard({ data }: { data: BoardData }) {
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
-          <Button variant="outline" onClick={() => router.push("/agenda")}>
+          <Button variant="outline" onClick={() => router.push(data.activeRequestId ? `/agenda?solicitud=${data.activeRequestId}` : "/agenda")}>
             Hoy
           </Button>
         </div>
@@ -351,7 +353,16 @@ export function WeekBoard({ data }: { data: BoardData }) {
         </div>
       )}
 
-      <BookingModal selected={selected} onClose={() => setSelected(null)} mode={data.mode} context={data.booking} />
+      {staff ? (
+        <BookingModal selected={selected} onClose={() => setSelected(null)} mode={data.mode} context={data.booking} />
+      ) : (
+        <ScheduleRequestModal
+          selected={selected}
+          requests={data.requests ?? []}
+          activeRequestId={data.activeRequestId ?? null}
+          onClose={() => setSelected(null)}
+        />
+      )}
 
       <Modal
         open={!!unblock}

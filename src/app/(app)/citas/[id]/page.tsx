@@ -6,6 +6,7 @@ import { isStaff } from "@/modules/auth/domain/user";
 import { APPOINTMENT_STATUSES, DOCUMENT_TYPE_LABEL, STATUS_META, type AppointmentStatus } from "@/modules/appointments/domain/appointment";
 import { AppointmentActions } from "@/modules/appointments/presentation/components/appointment-actions";
 import { StatusBadge } from "@/modules/appointments/presentation/components/status-badge";
+import { AppointmentQr } from "@/modules/requests/ui/qr-code";
 import { formatDateTime, formatLongDate, formatTime } from "@/shared/lib/dates";
 import { capitalize, cn, formatBytes } from "@/shared/lib/utils";
 import { getContainer } from "@/shared/server/container";
@@ -186,6 +187,14 @@ export default async function AppointmentDetailPage({ params }: { params: Promis
         </div>
 
         <div className="space-y-5">
+          {(a.status === "scheduled" || a.status === "arrived") && (
+            <Card>
+              <CardHeader title="Pase de ingreso" subtitle="Presentar en portería" />
+              <div className="p-5">
+                <AppointmentQr code={a.code} size={180} subtitle={`${formatTime(a.startTime)} · ${a.dockName}`} />
+              </div>
+            </Card>
+          )}
           <Card>
             <CardHeader title="Acciones" subtitle={staff ? "Actualice el estado de la recepción" : undefined} />
             <div className="p-5">

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getContainer } from "@/shared/server/container";
 import { getSessionUser } from "@/shared/server/session";
-import { canOperate } from "@/modules/auth/domain/user";
+import { canOperate, isStaff } from "@/modules/auth/domain/user";
 import { fail, type Result } from "@/shared/lib/result";
 import { toUserMessage } from "@/shared/lib/errors";
 
@@ -22,6 +22,8 @@ async function activeActor() {
 export async function bookAppointmentAction(payload: unknown): Promise<Result<{ id: string }>> {
   const actor = await activeActor();
   if (!actor) return fail(toUserMessage("USER_NOT_ACTIVE"));
+  // Vega Connect: el proveedor reserva solo desde una solicitud aprobada (scheduleRequestAction).
+  if (!isStaff(actor)) return fail("Para reservar un cupo primero registre una solicitud y espere la aprobación de Vega.");
   const { appointments } = await getContainer();
   const res = await appointments.book(actor, payload);
   if (res.ok) refresh();

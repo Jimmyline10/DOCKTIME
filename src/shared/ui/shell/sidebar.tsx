@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardList,
+  FileCheck2,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -23,11 +24,13 @@ import { ROLE_LABEL } from "@/modules/auth/domain/user";
 import { cn } from "@/shared/lib/utils";
 import { Avatar } from "@/shared/ui/avatar";
 import { Logo, LogoMark } from "@/shared/ui/logo";
+import { NotificationBell } from "@/modules/notifications/bell";
 import { Clock } from "./clock";
 import { breadcrumbFor, isActivePath, navFor, SECTION_LABEL, type NavIcon } from "./navigation";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   dashboard: LayoutDashboard,
+  requests: FileCheck2,
   calendar: CalendarDays,
   list: ClipboardList,
   building: Building2,
@@ -37,6 +40,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
 };
 
 interface ShellProps {
+  userId: string;
   role: Role;
   fullName: string;
   email: string;
@@ -218,7 +222,7 @@ function UserMenu({
 }
 
 /** Estructura de la aplicación: barra lateral, barra superior y área de trabajo. */
-export function AppShell({ role, fullName, email, avatarUrl, companyName, contextLabel, signOut, children }: ShellProps) {
+export function AppShell({ userId, role, fullName, email, avatarUrl, companyName, contextLabel, signOut, children }: ShellProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const crumbs = breadcrumbFor(pathname, role);
@@ -267,6 +271,7 @@ export function AppShell({ role, fullName, email, avatarUrl, companyName, contex
               {contextLabel}
             </span>
             <Clock />
+            <NotificationBell userId={userId} />
             <span className="hidden h-6 w-px bg-slate-200 sm:block" />
             <UserMenu fullName={fullName} email={email} avatarUrl={avatarUrl} role={role} signOut={signOut} />
           </div>

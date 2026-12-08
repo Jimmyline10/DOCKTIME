@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { CalendarDays } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, CheckCircle2, ClipboardList } from "lucide-react";
 import { isStaff } from "@/modules/auth/domain/user";
+import { listApprovedRequests } from "@/modules/requests/server/queries";
 import { WeekBoard } from "@/modules/appointments/presentation/components/week-board";
 import type { BoardData, StaffAppointmentSummary } from "@/modules/appointments/presentation/components/board-types";
 import { addDays, isISODate, isoWeekday, startOfWeek, todayISO, weekDates } from "@/shared/lib/dates";
@@ -10,9 +12,9 @@ import { PageHeader } from "@/shared/ui/primitives";
 
 export const metadata: Metadata = { title: "Agenda" };
 
-export default async function AgendaPage({ searchParams }: { searchParams: Promise<{ semana?: string }> }) {
+export default async function AgendaPage({ searchParams }: { searchParams: Promise<{ semana?: string; solicitud?: string }> }) {
   const user = await requireActiveUser();
-  const { semana } = await searchParams;
+  const { semana, solicitud } = await searchParams;
   const { appointments, catalog, companies } = await getContainer();
   const staff = isStaff(user);
 
@@ -20,7 +22,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
   const weekStart = startOfWeek(isISODate(semana) ? semana : today);
   const weekEnd = addDays(weekStart, 6);
 
-  const [docks, slots, categories, settings, cells, list, companyOptions] = await Promise.all([
+  const [docks, slots, categories, settings, cells, list, companyOptions, approved] = await Promise.all([
     catalog.docks(),
     catalog.timeSlots(),
     catalog.categories(),
@@ -28,7 +30,9 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     appointments.getAvailability(weekStart, weekEnd),
     staff ? appointments.list({ from: weekStart, to: weekEnd, limit: 1000 }) : Promise.resolve([]),
     staff ? companies.activeOptions() : Promise.resolve([]),
+    staff ? Promise.resolve([]) : listApprovedRequests().catch(() => []),
   ]);
+  const active = approved.find((r) => r.id === solicitud) ?? null;
 
   const summaries: Record<string, StaffAppointmentSummary> = {};
   for (const a of list) {
@@ -58,6 +62,8 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
       categories: categories.map((c) => c.name),
       maxFileMb: settings.maxFileMb,
     },
+    requests: approved,
+    activeRequestId: active?.id ?? null,
   };
 
   return (
@@ -68,9 +74,34 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
         description={
           staff
             ? "Haga clic en un espacio libre para programar o bloquear. Haga clic en una cita para ver su detalle."
-            : `Seleccione un espacio disponible para solicitar su cita. Reserve con al menos ${settings.minHoursAhead} h de anticipación.`
+            : `Elija un espacio libre para su solicitud aprobada. Reserve con al menos ${settings.minHoursAhead} h de anticipación.`
         }
       />
+      {!staff &&
+        (approved.length > 0 ? (
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-900">
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+            <p className="min-w-0 flex-1">
+              {active ? (
+                <>
+                  Eligiendo cupo para la solicitud <b className="font-mono">{active.code}</b> (OC {active.purchaseOrder}). Haga clic en un espacio libre.
+                </>
+              ) : (
+                <>
+                  Tiene <b>{approved.length}</b> solicitud(es) aprobada(s) lista(s) para elegir cupo. Haga clic en un espacio libre.
+                </>
+              )}
+            </p>
+          </div>
+        ) : (
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
+            <ClipboardList className="h-5 w-5 shrink-0 text-amber-600" />
+            <p className="min-w-0 flex-1">Para reservar un cupo primero necesita una solicitud con documentación aprobada por Vega.</p>
+            <Link href="/solicitudes" className="font-semibold text-amber-900 underline underline-offset-2">
+              Ir a mis solicitudes
+            </Link>
+          </div>
+        ))}
       <WeekBoard data={data} />
     </>
   );

@@ -40,4 +40,7 @@ export interface BoardData {
   cells: SlotCell[];
   appointments: Record<string, StaffAppointmentSummary>;
   booking: BookingContext;
+  /** Proveedor: solicitudes aprobadas (listas para elegir cupo) y la preseleccionada. */
+  requests?: { id: string; code: string; purchaseOrder: string }[];
+  activeRequestId?: string | null;
 }
