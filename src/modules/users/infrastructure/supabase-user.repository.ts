@@ -24,7 +24,7 @@ export class SupabaseUserRepository implements UserRepository {
       .select("id, full_name, email, phone, position, role, status, created_at, company:companies(business_name, ruc)")
       .order("created_at", { ascending: false })
       .limit(500);
-    if (filter.role === "staff") q = q.in("role", ["admin", "operator"]);
+    if (filter.role === "staff") q = q.in("role", ["admin", "operator", "security"]);
     if (filter.role === "supplier") q = q.eq("role", "supplier");
     if (filter.status) q = q.eq("status", filter.status);
     const s = filter.search?.replace(/[%,()]/g, "").trim();
@@ -59,7 +59,7 @@ export class SupabaseUserProvisioner implements UserProvisioner {
     return this.admin !== null;
   }
 
-  async createStaff(input: { email: string; password: string; fullName: string; role: "admin" | "operator" }) {
+  async createStaff(input: { email: string; password: string; fullName: string; role: "admin" | "operator" | "security" }) {
     if (!this.admin) throw new Error("SERVICE_ROLE_NOT_CONFIGURED");
     const { data, error } = await this.admin.auth.admin.createUser({
       email: input.email,

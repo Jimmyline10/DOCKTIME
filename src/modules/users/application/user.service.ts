@@ -25,13 +25,13 @@ export interface UserRepository {
 /** Puerto para la creación de cuentas internas (requiere privilegios de servicio). */
 export interface UserProvisioner {
   readonly available: boolean;
-  createStaff(input: { email: string; password: string; fullName: string; role: "admin" | "operator" }): Promise<void>;
+  createStaff(input: { email: string; password: string; fullName: string; role: "admin" | "operator" | "security" }): Promise<void>;
 }
 
 export const staffUserSchema = z.object({
   fullName: personNameSchema,
   email: emailSchema,
-  role: z.enum(["admin", "operator"]),
+  role: z.enum(["admin", "operator", "security"]),
   password: passwordPolicy,
 });
 

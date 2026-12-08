@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { UserPlus } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import { Field, Input } from "@/shared/ui/form";
+import { Field, Input, Select } from "@/shared/ui/form";
 import { Modal } from "@/shared/ui/modal";
 import { Alert } from "@/shared/ui/primitives";
 import { createStaffUserAction } from "../actions";
@@ -37,7 +37,7 @@ export function CreateStaffButton({ available }: { available: boolean }) {
       <Button onClick={() => setOpen(true)}>
         <UserPlus className="h-4 w-4" /> Nuevo usuario interno
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Nuevo usuario interno" subtitle="Administradores y operadores del almacén">
+      <Modal open={open} onClose={() => setOpen(false)} title="Nuevo usuario interno" subtitle="Administradores y personal de seguridad">
         {!available ? (
           <Alert tone="amber">
             Para crear usuarios desde el panel configure la variable <code>SUPABASE_SERVICE_ROLE_KEY</code> en el servidor (Vercel).
@@ -51,8 +51,12 @@ export function CreateStaffButton({ available }: { available: boolean }) {
             <Field label="Correo" required error={fe.email}>
               <Input name="email" type="email" invalid={!!fe.email} />
             </Field>
-            {/* Por ahora el sistema maneja dos roles: Proveedor y Administrador. */}
-            <input type="hidden" name="role" value="admin" />
+            <Field label="Rol" required error={fe.role} hint="Seguridad solo accede a la app de portería para escanear QR.">
+              <Select name="role" defaultValue="admin">
+                <option value="admin">Administrador</option>
+                <option value="security">Seguridad (portería)</option>
+              </Select>
+            </Field>
             <Field label="Contraseña temporal" required error={fe.password} hint="Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.">
               <Input name="password" type="text" autoComplete="off" invalid={!!fe.password} />
             </Field>

@@ -1,4 +1,4 @@
-export const ROLES = ["admin", "operator", "supplier"] as const;
+export const ROLES = ["admin", "operator", "security", "supplier"] as const;
 export type Role = (typeof ROLES)[number];
 
 export const ACCOUNT_STATUSES = ["pending", "active", "suspended"] as const;
@@ -7,6 +7,7 @@ export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 export const ROLE_LABEL: Record<Role, string> = {
   admin: "Administrador",
   operator: "Administrador",
+  security: "Seguridad (portería)",
   supplier: "Proveedor",
 };
 
@@ -38,11 +39,13 @@ export interface SessionUser {
 }
 
 export const isStaff = (u: Pick<SessionUser, "role">) => u.role === "admin" || u.role === "operator";
+/** Personal de seguridad: solo usa la app de portería (escanear QR). */
+export const isSecurity = (u: Pick<SessionUser, "role">) => u.role === "security";
 export const isAdmin = (u: Pick<SessionUser, "role">) => u.role === "admin";
 
 /** Puede operar en el sistema (usuario y, si aplica, empresa activos). */
 export function canOperate(u: SessionUser): boolean {
   if (u.status !== "active") return false;
-  if (isStaff(u)) return true;
+  if (isStaff(u) || isSecurity(u)) return true;
   return !!u.company && u.company.status === "active";
 }

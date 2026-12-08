@@ -7,7 +7,9 @@ import type { Role } from "@/modules/auth/domain/user";
 import { NotificationBell } from "@/modules/notifications/bell";
 import { cn } from "@/shared/lib/utils";
 import { LogoMark } from "@/shared/ui/logo";
-import { UserMenu } from "./sidebar";
+import { BottomTabBar } from "./bottom-tabs";
+import { mobileTabsFor } from "./navigation";
+import { ICONS, UserMenu } from "./sidebar";
 
 const RAIL: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/inicio", label: "Inicio", icon: House },
@@ -73,7 +75,15 @@ export function HubShell({
             <UserMenu fullName={fullName} email={email} avatarUrl={avatarUrl} role={role} signOut={signOut} />
           </div>
         </header>
-        <main>{children}</main>
+        <main className="pb-28 sm:pb-0">{children}</main>
+        <BottomTabBar
+          className="sm:hidden print:hidden"
+          tabs={[
+            ...mobileTabsFor(role).slice(0, 2).map((t) => ({ ...t, icon: ICONS[t.icon] })),
+            { href: "/descargas", label: "Descargas", icon: Download },
+            { href: "/perfil", label: "Perfil", icon: ICONS.profile },
+          ]}
+        />
       </div>
     </div>
   );

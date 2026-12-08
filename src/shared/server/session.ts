@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { canOperate, isAdmin, isStaff, type SessionUser } from "@/modules/auth/domain/user";
+import { canOperate, isAdmin, isSecurity, isStaff, type SessionUser } from "@/modules/auth/domain/user";
 import { getContainer } from "./container";
 
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
@@ -20,6 +20,16 @@ export async function requireUser(): Promise<SessionUser> {
 export async function requireActiveUser(): Promise<SessionUser> {
   const user = await requireUser();
   if (!canOperate(user)) redirect("/cuenta-pendiente");
+  // Seguridad solo usa su app de portería.
+  if (isSecurity(user)) redirect("/porteria");
+  return user;
+}
+
+/** App de portería: seguridad y personal interno. */
+export async function requireGateUser(): Promise<SessionUser> {
+  const user = await requireUser();
+  if (!canOperate(user)) redirect("/cuenta-pendiente");
+  if (!isSecurity(user) && !isStaff(user)) redirect("/inicio");
   return user;
 }
 

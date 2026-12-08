@@ -4,7 +4,7 @@
  * citas desactualizadas). Solo se guarda una página "sin conexión" para cuando
  * no hay internet al navegar.
  */
-const CACHE = "vegaconnect-v2";
+const CACHE = "vegaconnect-v3";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {

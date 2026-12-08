@@ -12,6 +12,7 @@ import {
   House,
   FileCheck2,
   LayoutDashboard,
+  LayoutGrid,
   LogOut,
   Menu,
   ScanQrCode,
@@ -28,9 +29,10 @@ import { Avatar } from "@/shared/ui/avatar";
 import { LogoMark } from "@/shared/ui/logo";
 import { NotificationBell } from "@/modules/notifications/bell";
 import { Clock } from "./clock";
-import { breadcrumbFor, isActivePath, navFor, SECTION_LABEL, type NavIcon } from "./navigation";
+import { BottomTabBar } from "./bottom-tabs";
+import { breadcrumbFor, isActivePath, mobileTabsFor, navFor, SECTION_LABEL, type NavIcon } from "./navigation";
 
-const ICONS: Record<NavIcon, LucideIcon> = {
+export const ICONS: Record<NavIcon, LucideIcon> = {
   home: House,
   download: Download,
   scan: ScanQrCode,
@@ -298,9 +300,15 @@ export function AppShell({ userId, role, fullName, email, avatarUrl, companyName
             <UserMenu fullName={fullName} email={email} avatarUrl={avatarUrl} role={role} signOut={signOut} />
           </div>
         </header>
-        <main className="px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
+        <main className="px-3 pb-28 pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:pb-6">
           <div className="mx-auto max-w-[1600px]">{children}</div>
         </main>
+        {/* Teléfono: navegación inferior tipo app */}
+        <BottomTabBar
+          className="lg:hidden print:hidden"
+          tabs={mobileTabsFor(role).map((t) => ({ ...t, icon: ICONS[t.icon] }))}
+          more={{ label: "Más", icon: LayoutGrid, onClick: () => setOpen(true) }}
+        />
       </div>
     </div>
   );

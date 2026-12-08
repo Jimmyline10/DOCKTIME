@@ -34,6 +34,24 @@ export const SECTION_LABEL = {
   cuenta: "Cuenta",
 } as const;
 
+/** Pestañas inferiores en el teléfono (el resto del menú queda en "Más"). */
+export const MOBILE_TABS: Record<"staff" | "supplier", { href: string; label: string; icon: NavIcon; exact?: boolean }[]> = {
+  staff: [
+    { href: "/panel", label: "Panel", icon: "dashboard" },
+    { href: "/solicitudes", label: "Solicitudes", icon: "requests" },
+    { href: "/agenda", label: "Agenda", icon: "calendar" },
+    { href: "/escanear", label: "Escanear", icon: "scan" },
+  ],
+  supplier: [
+    { href: "/inicio", label: "Inicio", icon: "home" },
+    { href: "/panel", label: "Citas", icon: "dashboard" },
+    { href: "/solicitudes", label: "Solicitudes", icon: "requests" },
+    { href: "/citas", label: "Mis citas", icon: "list" },
+  ],
+};
+
+export const mobileTabsFor = (role: Role) => MOBILE_TABS[role === "supplier" ? "supplier" : "staff"];
+
 export function navFor(role: Role) {
   return NAV_ITEMS.filter((i) => i.roles.includes(role));
 }

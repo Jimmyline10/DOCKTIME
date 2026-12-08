@@ -20,6 +20,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ size: st
         <img src={LOGO_DATA_URI} width={inner} height={inner} alt="" />
       </div>
     ),
-    { width: size, height: size, headers: { "Cache-Control": "public, max-age=604800, immutable" } },
+    { width: size, height: size, headers: { "Cache-Control": "public, max-age=86400, must-revalidate" } },
   );
 }
