@@ -97,13 +97,33 @@ export function RequestStepper({ status, step }: { status: RequestStatus; step?:
 
 /* ------------------------------------------------------------------ Workspace */
 
-type Tab = "datos" | "personas" | "unidades" | "carga" | "resumen";
+const TAB_IDS = ["datos", "personas", "unidades", "carga", "resumen"] as const;
+type Tab = (typeof TAB_IDS)[number];
+export const isRequestTab = (v: unknown): v is Tab => typeof v === "string" && (TAB_IDS as readonly string[]).includes(v);
 
-export function RequestWorkspace({ request: r, staff, categories }: { request: RequestDetail; staff: boolean; categories: string[] }) {
+export function RequestWorkspace({
+  request: r,
+  staff,
+  categories,
+  initialTab,
+}: {
+  request: RequestDetail;
+  staff: boolean;
+  categories: string[];
+  /** Pestaña recordada en la URL (?tab=…): se mantiene al guardar, refrescar o agregar registros. */
+  initialTab?: string;
+}) {
   const router = useRouter();
   const editable = !staff && (r.status === "draft" || r.status === "observed");
   const reviewable = staff && r.status === "in_review";
-  const [tab, setTab] = useState<Tab>(editable && r.visitors.length === 0 ? "personas" : "datos");
+  const [tab, setTab] = useState<Tab>(() => (isRequestTab(initialTab) ? initialTab : editable && r.visitors.length === 0 ? "personas" : "datos"));
+  const selectTab = (t: Tab) => {
+    setTab(t);
+    // Guarda la pestaña en la URL sin navegar: al refrescar datos se queda donde está el usuario.
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", t);
+    window.history.replaceState(window.history.state, "", url);
+  };
   const [visitorOpen, setVisitorOpen] = useState(false);
   const [vehicleOpen, setVehicleOpen] = useState(false);
   const [dialog, setDialog] = useState<null | "cancel" | "observe">(null);
@@ -173,7 +193,7 @@ export function RequestWorkspace({ request: r, staff, categories }: { request: R
               type="button"
               role="tab"
               aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
+              onClick={() => selectTab(t.id)}
               className={cn(
                 "flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition",
                 tab === t.id ? "bg-brand-600 text-white shadow-sm" : "bg-white text-brand-700 ring-1 ring-brand-300 hover:bg-brand-50",

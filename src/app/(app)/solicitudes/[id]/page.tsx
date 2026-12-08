@@ -16,9 +16,16 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: r ? `Solicitud ${r.code}` : "Solicitud" };
 }
 
-export default async function RequestDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function RequestDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
   const user = await requireActiveUser();
   const { id } = await params;
+  const { tab } = await searchParams;
   const [r, { catalog }] = await Promise.all([getRequest(id), getContainer()]);
   if (!r) notFound();
   const categories = (await catalog.categories()).map((c) => c.name);
@@ -38,7 +45,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
         }
         description={`${r.category} · ${r.motive} · registrada el ${formatDateTime(r.createdAt)}`}
       />
-      <RequestWorkspace request={r} staff={staff} categories={categories} />
+      <RequestWorkspace request={r} staff={staff} categories={categories} initialTab={typeof tab === "string" ? tab : undefined} />
     </>
   );
 }
