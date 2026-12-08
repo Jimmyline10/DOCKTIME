@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, CheckCircle2, Clock3, FileCheck2, MapPin, Package, Phone, SearchX, UserRound, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CheckCircle2, ClipboardList, Clock3, FileCheck2, MapPin, Package, Phone, SearchX, Truck, UserRound, Users, XCircle } from "lucide-react";
+import type { ReactNode } from "react";
 import { STATUS_META } from "@/modules/appointments/domain/appointment";
 import { StatusBadge } from "@/modules/appointments/presentation/components/status-badge";
-import { gateLookup, type GateCard } from "@/modules/gate/queries";
+import { gateLookup, type GateCard, type GateDoc } from "@/modules/gate/queries";
+import { GateDocRow } from "@/modules/gate/ui/gate-doc";
 import { GateRegisterButton } from "@/modules/gate/ui/gate-register-button";
 import { GateScanner } from "@/modules/gate/ui/gate-scanner";
 import { formatLongDate, formatTime, todayISO } from "@/shared/lib/dates";
@@ -73,7 +75,14 @@ function Ticket({ c }: { c: GateCard }) {
   const v = verdict(c);
   const VIcon = TONE[v.tone].icon;
   const action = c.status === "scheduled" && c.slot_date === todayISO() ? "arrive" : c.status === "arrived" || c.status === "unloading" ? "exit" : null;
-  const docsOk = c.request && c.request.docs_total > 0 && c.request.docs_ok === c.request.docs_total;
+  const docs = c.documents ?? [];
+  const docsTotal = c.request?.docs_total ?? docs.length;
+  const docsOkN = c.request?.docs_ok ?? docs.filter((d) => d.status === "approved").length;
+  const docsOk = docsTotal > 0 && docsOkN === docsTotal;
+  const people = c.people.length ? c.people : [{ id: undefined, name: c.driver_name, dni: c.driver_document, phone: null, type: "driver" as const }];
+  const docsOf = (pred: (d: GateDoc) => boolean) => docs.filter(pred);
+  const cargoDocs = docsOf((d) => d.owner === "cargo");
+  const vehicles = c.vehicles ?? [];
 
   return (
     <article className="overflow-hidden rounded-3xl bg-white shadow-[0_16px_40px_-18px_rgb(15_23_42/0.4)] ring-1 ring-slate-200">
@@ -125,33 +134,103 @@ function Ticket({ c }: { c: GateCard }) {
             icon={<FileCheck2 />}
             tone={docsOk ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}
             label="Documentos"
-            value={c.request ? `${c.request.docs_ok}/${c.request.docs_total} aprobados` : "—"}
+            value={docsTotal ? `${docsOkN}/${docsTotal} aprobados` : "Sin documentos"}
             sub={c.request?.cargo_type === "peligrosa" ? "Carga peligrosa" : "Validados por Vega"}
           />
         </div>
 
-        {/* Conductor y personas */}
-        <div className="rounded-2xl bg-slate-50 p-3 ring-1 ring-inset ring-slate-200">
-          <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Personas autorizadas</p>
-          <ul className="space-y-1.5">
-            {(c.people.length ? c.people : [{ name: c.driver_name, dni: c.driver_document, type: "driver" as const }]).map((p, i) => (
-              <li key={i} className="flex items-center gap-3 rounded-xl bg-white px-3 py-2 shadow-sm">
-                <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", p.type === "driver" ? "bg-brand-50 text-brand-600" : "bg-slate-100 text-slate-500")}>
-                  <UserRound className="h-4 w-4" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13.5px] font-bold text-slate-900">{p.name}</p>
-                  <p className="text-xs text-slate-500">
-                    DNI <span className="font-mono">{p.dni ?? "—"}</span>
-                  </p>
-                </div>
-                <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", p.type === "driver" ? "bg-brand-600 text-white" : "bg-slate-200 text-slate-600")}>
-                  {p.type === "driver" ? "Conductor" : "Ayudante"}
-                </span>
-              </li>
-            ))}
+        {/* Datos de la entrega */}
+        <Block icon={<ClipboardList />} title="Datos de la entrega" aside={c.request?.code}>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px]">
+            <Pair label="Motivo" value={c.request?.motive ?? "Entrega de mercadería"} />
+            <Pair label="Tipo de unidad" value={c.request?.unit_type ?? "—"} />
+            <Pair label="Peso total" value={c.request ? `${Number(c.request.weight).toLocaleString("es-PE")} kg` : "—"} />
+            <Pair label="Bultos" value={c.request?.packages ?? "—"} />
+            <Pair label="Pallets" value={c.pallets ?? 0} />
+            <Pair
+              label="Tipo de carga"
+              value={c.request?.cargo_type === "peligrosa" ? <span className="font-bold text-red-600">Peligrosa (MATPEL)</span> : "Normal"}
+            />
+          </dl>
+          {(c.request?.description || c.notes) && (
+            <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-[12.5px] text-slate-600 ring-1 ring-inset ring-slate-200">{c.request?.description || c.notes}</p>
+          )}
+        </Block>
+
+        {/* Personas y sus documentos */}
+        <Block icon={<Users />} title={`Personas autorizadas (${people.length})`}>
+          <ul className="space-y-3">
+            {people.map((p, i) => {
+              const pd = p.id ? docsOf((d) => d.visitor_id === p.id) : [];
+              return (
+                <li key={p.id ?? i} className="rounded-2xl bg-slate-50 p-2.5 ring-1 ring-inset ring-slate-200">
+                  <div className="flex items-center gap-3 px-1">
+                    <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full", p.type === "driver" ? "bg-brand-600 text-white" : "bg-slate-200 text-slate-600")}>
+                      <UserRound className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[14px] font-extrabold text-slate-900">{p.name}</p>
+                      <p className="text-xs text-slate-500">
+                        DNI <span className="font-mono font-semibold text-slate-700">{p.dni ?? "—"}</span>
+                        {p.phone && <> · {p.phone}</>}
+                      </p>
+                    </div>
+                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", p.type === "driver" ? "bg-brand-600 text-white" : "bg-slate-200 text-slate-600")}>
+                      {p.type === "driver" ? "Conductor" : "Ayudante"}
+                    </span>
+                  </div>
+                  {pd.length > 0 && (
+                    <div className="mt-2 space-y-1.5">
+                      {pd.map((d) => (
+                        <GateDocRow key={d.id} doc={d} />
+                      ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
-        </div>
+        </Block>
+
+        {/* Vehículos y sus documentos */}
+        {vehicles.length > 0 && (
+          <Block icon={<Truck />} title={`Vehículos (${vehicles.length})`}>
+            <ul className="space-y-3">
+              {vehicles.map((v) => {
+                const vd = docsOf((d) => d.vehicle_id === v.id);
+                return (
+                  <li key={v.id} className="rounded-2xl bg-slate-50 p-2.5 ring-1 ring-inset ring-slate-200">
+                    <div className="flex items-center gap-3 px-1">
+                      <span className="rounded-md border-2 border-slate-900 bg-white px-2 py-0.5 font-mono text-[15px] font-extrabold tracking-wider text-slate-900">{v.plate}</span>
+                      <div className="min-w-0 flex-1 text-xs text-slate-500">
+                        <p className="font-bold text-slate-800">{v.kind === "acoplado" ? "Acoplado / remolque" : "Vehículo"}</p>
+                        {v.driver && <p className="truncate">Conductor: {v.driver}</p>}
+                      </div>
+                    </div>
+                    {vd.length > 0 && (
+                      <div className="mt-2 space-y-1.5">
+                        {vd.map((d) => (
+                          <GateDocRow key={d.id} doc={d} />
+                        ))}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </Block>
+        )}
+
+        {/* Documentos de la mercadería */}
+        {cargoDocs.length > 0 && (
+          <Block icon={<FileCheck2 />} title="Documentos de la mercadería" aside={`${cargoDocs.length}`}>
+            <div className="space-y-1.5">
+              {cargoDocs.map((d) => (
+                <GateDocRow key={d.id} doc={d} />
+              ))}
+            </div>
+          </Block>
+        )}
 
         {c.company.phone && (
           <a href={`tel:${c.company.phone}`} className="flex items-center justify-center gap-2 rounded-xl py-2 text-[13px] font-semibold text-slate-600 ring-1 ring-slate-200">
@@ -165,13 +244,35 @@ function Ticket({ c }: { c: GateCard }) {
   );
 }
 
-function Tile({ icon, tone, label, value, sub }: { icon: React.ReactNode; tone: string; label: string; value: string; sub?: string }) {
+function Tile({ icon, tone, label, value, sub }: { icon: ReactNode; tone: string; label: string; value: string; sub?: string }) {
   return (
     <div className="rounded-2xl bg-white p-3 ring-1 ring-slate-200">
       <span className={cn("mb-2 flex h-8 w-8 items-center justify-center rounded-lg [&_svg]:h-4 [&_svg]:w-4", tone)}>{icon}</span>
       <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
       <p className="truncate text-[14px] font-extrabold text-slate-900">{value}</p>
       {sub && <p className="truncate text-[11.5px] text-slate-500">{sub}</p>}
+    </div>
+  );
+}
+
+function Block({ icon, title, aside, children }: { icon: ReactNode; title: string; aside?: ReactNode; children: ReactNode }) {
+  return (
+    <section>
+      <header className="mb-2 flex items-center gap-2 px-1">
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-brand-600 [&_svg]:h-4 [&_svg]:w-4">{icon}</span>
+        <h2 className="flex-1 text-[14px] font-extrabold text-slate-900">{title}</h2>
+        {aside && <span className="font-mono text-[11.5px] font-semibold text-slate-400">{aside}</span>}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function Pair({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
+      <dd className="truncate font-bold text-slate-900">{value}</dd>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { isSecurity, isStaff } from "@/modules/auth/domain/user";
 import type { AppointmentStatus } from "@/modules/appointments/domain/appointment";
+import type { DocKind, DocStatus } from "@/modules/requests/domain/catalog";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 import { getSessionUser } from "@/shared/server/session";
 
@@ -22,8 +23,35 @@ export interface GateCard {
   arrived_at: string | null;
   completed_at: string | null;
   company: { name: string; ruc: string; phone: string | null };
-  request: { code: string; cargo_type: "normal" | "peligrosa"; packages: number; weight: number; docs_total: number; docs_ok: number } | null;
-  people: { name: string; dni: string | null; type: "driver" | "helper" }[];
+  notes?: string | null;
+  request: {
+    code: string;
+    motive?: string;
+    cargo_type: "normal" | "peligrosa";
+    unit_type?: string;
+    packages: number;
+    weight: number;
+    description?: string | null;
+    docs_total: number;
+    docs_ok: number;
+  } | null;
+  people: { id?: string; name: string; dni: string | null; phone?: string | null; type: "driver" | "helper" }[];
+  /** Desde la migración 0013. */
+  vehicles?: { id: string; plate: string; kind: "vehiculo" | "acoplado"; driver: string | null }[];
+  documents?: GateDoc[];
+}
+
+export interface GateDoc {
+  id: string;
+  source: "request" | "appointment";
+  owner: "visitor" | "vehicle" | "cargo";
+  visitor_id: string | null;
+  vehicle_id: string | null;
+  kind: DocKind;
+  number: string | null;
+  status: DocStatus;
+  file_name: string;
+  mime: string;
 }
 
 export interface GateTodayRow {
