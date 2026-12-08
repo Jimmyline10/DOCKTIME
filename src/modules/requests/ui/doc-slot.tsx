@@ -27,6 +27,8 @@ export interface DocSlotProps {
   /** N° de fila en la tabla de documentos. */
   index: number;
   kind: DocKind;
+  /** Texto a mostrar en lugar del nombre del tipo (p. ej. "Agregar otra factura"). */
+  label?: string;
   required: boolean;
   numbered?: boolean;
   doc?: RequestDocument;
@@ -160,8 +162,8 @@ export function DocSlot(p: DocSlotProps) {
       <span className="text-[13px] font-semibold tabular-nums text-slate-400">{p.index}</span>
 
       <div className="min-w-0">
-        <p className="text-[13px] font-semibold uppercase text-slate-800">
-          {DOC_LABEL[p.kind]}
+        <p className={cn("text-[13px] font-semibold uppercase", p.label && !doc ? "text-brand-700" : "text-slate-800")}>
+          {p.label ?? DOC_LABEL[p.kind]}
           {p.required && <span className="ml-0.5 text-red-500">*</span>}
         </p>
         {doc ? (

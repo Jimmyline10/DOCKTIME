@@ -160,6 +160,8 @@ export async function removeVehicleAction(requestId: string, vehicleId: string):
 
 /* ------------------------------------------------------------------ Documentos */
 
+const MAX_CARGO_DOCS_PER_KIND = 20;
+
 /** Registra un archivo ya subido a Storage (la ruta debe pertenecer a la empresa y a la solicitud). */
 export async function registerDocumentAction(raw: unknown): Promise<Result> {
   const user = await activeUser();
@@ -169,6 +171,16 @@ export async function registerDocumentAction(raw: unknown): Promise<Result> {
   const d = parsed.data;
   if (!d.filePath.startsWith(`${user.company.id}/${d.requestId}/`)) return fail("Ruta de archivo inválida");
   const sb = await createSupabaseServerClient();
+  const multi = d.ownerKind === "cargo" && (d.docKind === "factura" || d.docKind === "guia_remision");
+  if (multi) {
+    const { count } = await sb
+      .from("request_documents")
+      .select("id", { count: "exact", head: true })
+      .eq("request_id", d.requestId)
+      .eq("owner_kind", "cargo")
+      .eq("doc_kind", d.docKind);
+    if ((count ?? 0) >= MAX_CARGO_DOCS_PER_KIND) return fail(`Máximo ${MAX_CARGO_DOCS_PER_KIND} documentos de este tipo por solicitud.`);
+  }
   const { error } = await sb.from("request_documents").insert({
     request_id: d.requestId,
     owner_kind: d.ownerKind,
@@ -182,7 +194,15 @@ export async function registerDocumentAction(raw: unknown): Promise<Result> {
     mime_type: d.mimeType,
     uploaded_by: user.id,
   });
-  if (error) return fail(dbError(error, "No se pudo registrar el documento."));
+  if (error) {
+    if ((error as { code?: string }).code === "23505") {
+      const slot = String((error as { message?: string }).message ?? "").includes("uq_request_doc_slot");
+      if (multi && !slot) return fail(`El N° ${d.docNumber ?? ""} ya está cargado en esta solicitud.`);
+      // Base de datos sin la migración 0010: todavía permite un solo documento por tipo.
+      return fail(multi ? "Por ahora solo se admite un documento de este tipo. Contacte al administrador del sistema." : "Este documento ya está cargado. Use reemplazar.");
+    }
+    return fail(dbError(error, "No se pudo registrar el documento."));
+  }
   refresh(d.requestId);
   return ok(undefined);
 }

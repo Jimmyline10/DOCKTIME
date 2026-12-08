@@ -154,6 +154,29 @@ export function RequestWorkspace({
       } else toast.error((res as { error: string }).error);
     });
 
+  /** Filas de mercadería: cada factura / guía cargada + una fila para agregar otra. */
+  const cargoRows = () => {
+    let n = 0;
+    return CARGO_DOCS.flatMap((d) => {
+      const base = { requestId: r.id, companyId: r.companyId, ownerKind: "cargo" as const, kind: d.kind, numbered: d.numbered, editable, reviewable };
+      const docs = r.documents.filter((x) => x.ownerKind === "cargo" && x.docKind === d.kind);
+      const rows = docs.map((doc) => <DocSlot key={doc.id} {...base} index={++n} required={d.required} doc={doc} />);
+      const multi = d.kind === "factura" || d.kind === "guia_remision";
+      const canAdd = docs.length === 0 || (multi && editable && docs.length < 20);
+      if (canAdd)
+        rows.push(
+          <DocSlot
+            key={`${d.kind}-nuevo-${docs.length}`}
+            {...base}
+            index={++n}
+            required={d.required && docs.length === 0}
+            label={docs.length > 0 ? `+ Agregar otra ${d.kind === "factura" ? "factura" : "guía de remisión"}` : undefined}
+          />,
+        );
+      return rows;
+    });
+  };
+
   const remove = (what: "visitor" | "vehicle", id: string, label: string) => {
     if (!window.confirm(`¿Quitar ${label} y sus documentos de la solicitud?`)) return;
     run(() => (what === "visitor" ? removeVisitorAction(r.id, id) : removeVehicleAction(r.id, id)), "Registro eliminado");
@@ -348,24 +371,11 @@ export function RequestWorkspace({
 
           {tab === "carga" && (
             <div className="space-y-3">
-              <SectionTitle title="Documentos de la mercadería" hint="Factura y guía de remisión son obligatorias. Ingrese el número al cargar cada documento." />
-              <DocTable>
-              {CARGO_DOCS.map((d, i) => (
-                <DocSlot
-                  key={d.kind}
-                  index={i + 1}
-                  requestId={r.id}
-                  companyId={r.companyId}
-                  ownerKind="cargo"
-                  kind={d.kind}
-                  required={d.required}
-                  numbered={d.numbered}
-                  doc={docFor(d.kind, {})}
-                  editable={editable}
-                  reviewable={reviewable}
-                />
-              ))}
-              </DocTable>
+              <SectionTitle
+                title="Documentos de la mercadería"
+                hint="Factura y guía de remisión son obligatorias. Si la entrega tiene varias, cargue cada una por separado con su número."
+              />
+              <DocTable>{cargoRows()}</DocTable>
             </div>
           )}
 
