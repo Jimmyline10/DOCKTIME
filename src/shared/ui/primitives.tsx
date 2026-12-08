@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
+import { ResponsiveTable } from "./responsive-table";
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("surface", className)}>{children}</div>;
@@ -82,13 +83,13 @@ export function PageHeader({
   eyebrow?: ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-5 sm:gap-4">
       <div className="min-w-0">
         {eyebrow && <div className="mb-1 text-xs font-medium text-slate-500">{eyebrow}</div>}
-        <h1 className="text-[22px] font-semibold leading-tight tracking-tight text-slate-900">{title}</h1>
-        {description && <p className="mt-1 max-w-3xl text-sm text-slate-500">{description}</p>}
+        <h1 className="text-[24px] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-[22px] sm:font-semibold">{title}</h1>
+        {description && <p className="mt-1 line-clamp-2 max-w-3xl text-[13px] text-slate-500 sm:line-clamp-none sm:text-sm">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">{actions}</div>}
     </div>
   );
 }
@@ -128,26 +129,26 @@ export function StatCard({
       <span className="pointer-events-none absolute -bottom-16 right-10 h-32 w-32 rounded-full bg-white/[0.07]" aria-hidden />
       {icon && (
         <span
-          className="pointer-events-none absolute bottom-7 right-1 text-white/10 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 [&_svg]:h-16 [&_svg]:w-16 [&_svg]:stroke-[1.5]"
+          className="pointer-events-none absolute bottom-7 right-1 hidden text-white/10 sm:block transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 [&_svg]:h-16 [&_svg]:w-16 [&_svg]:stroke-[1.5]"
           aria-hidden
         >
           {icon}
         </span>
       )}
 
-      <div className="relative flex flex-1 items-start justify-between gap-3 px-4 pb-3 pt-4">
+      <div className="relative flex flex-1 items-start justify-between gap-2 px-3.5 pb-2.5 pt-3.5 sm:gap-3 sm:px-4 sm:pb-3 sm:pt-4">
         <div className="min-w-0">
-          <p className="text-[13px] font-semibold leading-snug text-white/90">{label}</p>
-          <p className="mt-1.5 text-[34px] font-extrabold leading-none tabular-nums tracking-tight drop-shadow-sm">{value}</p>
+          <p className="text-[12.5px] font-semibold leading-snug text-white/90 sm:text-[13px]">{label}</p>
+          <p className="mt-1 text-[28px] font-extrabold sm:mt-1.5 sm:text-[34px] leading-none tabular-nums tracking-tight drop-shadow-sm">{value}</p>
         </div>
         {icon && (
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 ring-1 ring-inset ring-white/30 backdrop-blur-sm [&_svg]:h-5 [&_svg]:w-5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/20 ring-1 ring-inset ring-white/30 backdrop-blur-sm sm:h-10 sm:w-10 sm:rounded-xl [&_svg]:h-4 [&_svg]:w-4 sm:[&_svg]:h-5 sm:[&_svg]:w-5">
             {icon}
           </span>
         )}
       </div>
 
-      <div className="relative flex items-center justify-between gap-2 border-t border-white/15 bg-black/10 px-4 py-2 text-[12px] font-medium text-white/90">
+      <div className="relative flex items-center justify-between gap-2 border-t border-white/15 bg-black/10 px-3.5 py-1.5 text-[11px] font-medium sm:px-4 sm:py-2 sm:text-[12px] text-white/90">
         <span className="min-w-0 leading-snug">{hint ?? " "}</span>
         {href && (
           <span className="flex shrink-0 items-center gap-1 font-semibold transition-transform group-hover:translate-x-0.5">
@@ -183,12 +184,9 @@ export function Alert({ tone = "red", children, className }: { tone?: BadgeTone;
   return <div className={cn("rounded-md px-3.5 py-2.5 text-[13px] ring-1 ring-inset", TONES[tone], className)}>{children}</div>;
 }
 
+/** Tabla de datos: en el teléfono se convierte en tarjetas (ver ResponsiveTable). */
 export function Table({ children }: { children: ReactNode }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] border-collapse text-[13px]">{children}</table>
-    </div>
-  );
+  return <ResponsiveTable>{children}</ResponsiveTable>;
 }
 
 export function Th({ children, className }: { children?: ReactNode; className?: string }) {

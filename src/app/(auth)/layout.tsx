@@ -22,12 +22,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
       <div className="relative z-10 grid min-h-dvh lg:grid-cols-[1fr_minmax(500px,46%)] has-[.auth-wide]:lg:grid-cols-[1fr_minmax(640px,58%)]">
         {/* Columna del formulario (derecha) */}
-        <main className="relative flex flex-col px-4 py-5 sm:px-10 lg:order-2 lg:py-8 lg:pl-24 lg:pr-12">
+        <main className="relative flex flex-col pt-[calc(env(safe-area-inset-top)+22px)] sm:px-10 sm:py-5 lg:order-2 lg:py-8 lg:pl-24 lg:pr-12">
           {/* Franja roja + panel blanco con corte diagonal (solo escritorio) */}
           <div className="absolute inset-0 hidden bg-brand-600 lg:block" style={{ clipPath: DIAGONAL, transform: "translateX(-14px)" }} aria-hidden />
           <div className="absolute inset-0 hidden bg-gradient-to-br from-white via-white to-brand-50 lg:block" style={{ clipPath: DIAGONAL }} aria-hidden />
 
-          <div className="relative flex items-center justify-center gap-4 lg:justify-end">
+          <div className="relative flex items-center gap-4 px-6 sm:justify-center sm:px-0 lg:justify-end">
             <div className="flex items-center gap-2.5">
               <LogoMark className="h-11 w-11 rounded-xl shadow-md" />
               <div className="leading-none">
@@ -39,17 +39,29 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
 
-          <div className="relative flex flex-1 items-center justify-center py-6 lg:justify-end">
-            <div className="w-full max-w-[500px] rounded-2xl border border-white/60 bg-white/[0.97] p-6 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.55)] backdrop-blur sm:p-9 lg:border-slate-200/80 lg:shadow-[0_24px_60px_-24px_rgb(15_26_46/0.35)] has-[.auth-wide]:max-w-[700px]">
-              <span className="mb-6 block h-1 w-14 rounded-full bg-brand-600" />
+          {/* Teléfono: mensaje de bienvenida sobre la fotografía, estilo app */}
+          <div className="relative px-6 pb-6 pt-8 text-white sm:hidden">
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-brand-600/90 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider">
+              <ShieldCheck className="h-3.5 w-3.5" /> Centro de distribución Vega
+            </p>
+            <p className="mt-3 text-[26px] font-extrabold leading-[1.15] tracking-tight drop-shadow">
+              Su conexión con Vega, <span className="text-brand-200">de la solicitud a la entrega</span>
+            </p>
+          </div>
+
+          <div className="relative flex flex-1 items-end justify-center sm:items-center sm:py-6 lg:justify-end">
+            <div className="w-full min-h-[64dvh] rounded-t-[30px] bg-white px-6 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-7 shadow-[0_-18px_50px_-20px_rgb(0_0_0/0.6)] sm:min-h-0 sm:max-w-[500px] sm:rounded-2xl sm:border sm:border-white/60 sm:bg-white/[0.97] sm:p-9 sm:shadow-[0_24px_60px_-20px_rgb(0_0_0/0.55)] sm:backdrop-blur lg:border-slate-200/80 lg:shadow-[0_24px_60px_-24px_rgb(15_26_46/0.35)] has-[.auth-wide]:max-w-[700px]">
+              <span className="mx-auto -mt-3 mb-5 block h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" />
+              <span className="mb-6 hidden h-1 w-14 rounded-full bg-brand-600 sm:block" />
               {children}
               <p className="mt-6 flex items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-[12px] font-medium text-slate-500">
                 <ShieldCheck className="h-4 w-4 text-emerald-600" /> Conexión segura y cifrada
               </p>
+              <p className="mt-2 text-center text-[11px] text-slate-400 sm:hidden">© {year} Vega · Vega Connect</p>
             </div>
           </div>
 
-          <p className="relative text-center text-xs text-white/75 lg:text-right lg:text-slate-400">© {year} Vega · Vega Connect. Todos los derechos reservados.</p>
+          <p className="relative hidden text-center text-xs text-white/75 sm:block lg:text-right lg:text-slate-400">© {year} Vega · Vega Connect. Todos los derechos reservados.</p>
         </main>
 
         {/* Columna institucional sobre la fotografía (izquierda) */}

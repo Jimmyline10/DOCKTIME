@@ -49,14 +49,19 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
       <Card className="overflow-hidden">
         <form
           method="get"
-          className={`grid items-end gap-3 border-b border-slate-200 bg-slate-50/60 px-5 py-4 md:grid-cols-2 ${staff ? "xl:grid-cols-[1.4fr_1.4fr_1fr_160px_160px_auto]" : "xl:grid-cols-[1.4fr_1fr_160px_160px_auto]"}`}
+          className={`group grid items-end gap-3 border-b border-slate-200 bg-slate-50/60 px-4 py-4 sm:px-5 md:grid-cols-2 ${staff ? "xl:grid-cols-[1.4fr_1.4fr_1fr_160px_160px_auto]" : "xl:grid-cols-[1.4fr_1fr_160px_160px_auto]"}`}
         >
           <div>
             <Label>Buscar</Label>
             <Input name="q" defaultValue={sp.q} placeholder="Código, placa o conductor" icon={<Search className="h-4 w-4" />} />
           </div>
+          {/* Teléfono: el resto de filtros se despliega con "Más filtros" */}
+          <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-slate-100 py-2 text-[13px] font-semibold text-slate-700 sm:hidden">
+            <input type="checkbox" className="mf peer sr-only" defaultChecked={hasFilters} />
+            <Filter className="h-4 w-4" /> Más filtros
+          </label>
           {staff && (
-            <div>
+            <div className="hidden group-has-[.mf:checked]:block sm:block">
               <Label>Proveedor</Label>
               <Select name="empresa" defaultValue={sp.empresa ?? ""}>
                 <option value="">Todos los proveedores</option>
@@ -68,7 +73,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
               </Select>
             </div>
           )}
-          <div>
+          <div className="hidden group-has-[.mf:checked]:block sm:block">
             <Label>Estado</Label>
             <Select name="estado" defaultValue={status ?? ""}>
               <option value="">Todos los estados</option>
@@ -79,11 +84,11 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
               ))}
             </Select>
           </div>
-          <div>
+          <div className="hidden group-has-[.mf:checked]:block sm:block">
             <Label>Desde</Label>
             <Input type="date" name="desde" defaultValue={from} />
           </div>
-          <div>
+          <div className="hidden group-has-[.mf:checked]:block sm:block">
             <Label>Hasta</Label>
             <Input type="date" name="hasta" defaultValue={to} />
           </div>

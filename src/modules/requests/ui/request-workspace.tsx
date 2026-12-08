@@ -28,6 +28,7 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Field, Textarea } from "@/shared/ui/form";
 import { Modal } from "@/shared/ui/modal";
+import { ResponsiveTable } from "@/shared/ui/responsive-table";
 import { Alert, Badge, Card, EmptyState } from "@/shared/ui/primitives";
 import {
   CARGO_DOCS,
@@ -621,8 +622,8 @@ function Summary({ r }: { r: RequestDetail }) {
         </div>
       </div>
       {total > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200">
-          <table className="w-full min-w-[560px] text-[13px]">
+        <div className="overflow-hidden rounded-lg border border-slate-200">
+          <ResponsiveTable minWidth={560}>
             <thead className="bg-slate-50 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-3 py-2">Titular</th>
@@ -646,7 +647,7 @@ function Summary({ r }: { r: RequestDetail }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </ResponsiveTable>
         </div>
       )}
       <div>

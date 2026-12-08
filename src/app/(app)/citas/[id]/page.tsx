@@ -12,6 +12,7 @@ import { capitalize, cn, formatBytes } from "@/shared/lib/utils";
 import { getContainer } from "@/shared/server/container";
 import { requireActiveUser } from "@/shared/server/session";
 import { Card, CardHeader, DataItem, DOTS } from "@/shared/ui/primitives";
+import { ResponsiveTable } from "@/shared/ui/responsive-table";
 
 export const metadata: Metadata = { title: "Detalle de cita" };
 
@@ -130,7 +131,7 @@ export default async function AppointmentDetailPage({ params }: { params: Promis
             {a.helpers.length === 0 ? (
               <p className="px-5 py-4 text-[13px] text-slate-500">Sin estibadores registrados.</p>
             ) : (
-              <table className="w-full text-[13px]">
+              <ResponsiveTable minWidth={0}>
                 <thead>
                   <tr className="bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-[0.05em] text-slate-500">
                     <th className="w-12 border-b border-slate-200 px-5 py-2">N°</th>
@@ -147,7 +148,7 @@ export default async function AppointmentDetailPage({ params }: { params: Promis
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </ResponsiveTable>
             )}
           </Card>
 

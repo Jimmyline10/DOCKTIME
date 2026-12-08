@@ -36,6 +36,7 @@
   --animate-fade-in: fade-in 140ms ease-out;
   --animate-scale-in: scale-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-slide-in: slide-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-sheet-up: sheet-up 260ms cubic-bezier(0.16, 1, 0.3, 1);
 
   @keyframes fade-in {
     from { opacity: 0; }
@@ -48,6 +49,10 @@
   @keyframes slide-in {
     from { transform: translateX(-100%); }
     to { transform: translateX(0); }
+  }
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
   }
   @keyframes wiggle {
     0%, 100% { transform: rotate(0); }
@@ -85,5 +90,123 @@
   }
   .surface {
     @apply rounded-lg border border-slate-200 bg-white shadow-[var(--shadow-card)];
+  }
+}
+
+/* ===========================================================================
+ * Teléfono: sensación de app nativa
+ * ======================================================================== */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    overscroll-behavior-y: none;
+  }
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  @media (max-width: 639px) {
+    /* iOS hace zoom en campos de menos de 16 px: se evita para que se sienta como app. */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+/* Tablas → tarjetas en el teléfono (las etiquetas las pone ResponsiveTable). */
+@media (max-width: 639px) {
+  .rtable-wrap {
+    overflow: visible !important;
+  }
+  .rtable {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .rtable thead {
+    display: none;
+  }
+  .rtable tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+    background: var(--color-slate-50);
+  }
+  .rtable tr {
+    display: block;
+    position: relative;
+    border-radius: 16px;
+    background: #fff !important;
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.06),
+      0 0 0 1px rgb(226 232 240);
+    padding: 2px 14px 4px;
+  }
+  .rtable td {
+    display: block;
+    max-width: none !important;
+    border: 0 !important;
+    border-top: 1px solid rgb(241 245 249) !important;
+    padding: 8px 0 !important;
+    text-align: right !important;
+    white-space: normal !important;
+    overflow: hidden;
+  }
+  .rtable td::after {
+    content: "";
+    display: block;
+    clear: both;
+  }
+  .rtable td > * {
+    max-width: 100% !important;
+  }
+  .rtable td::before {
+    content: attr(data-label);
+    float: left;
+    margin-right: 12px;
+    padding-top: 2px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-slate-500);
+  }
+  .rtable td[data-label=""]::before {
+    display: none;
+  }
+  /* Primera celda = título de la tarjeta */
+  .rtable td:first-child {
+    border-top: 0 !important;
+    text-align: left !important;
+    font-size: 14.5px;
+    font-weight: 700;
+    padding: 12px 36px 10px 0 !important;
+  }
+  .rtable td:first-child::before {
+    display: none;
+  }
+  /* Columna de acción sin título (flecha, menú) → esquina superior derecha */
+  .rtable td:last-child[data-label=""]:not(:first-child):has(> a:only-child > svg:only-child) {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    border: 0 !important;
+    padding: 0 !important;
+    overflow: visible;
+  }
+  /* Filas vacías ("sin resultados") */
+  .rtable td[colspan] {
+    text-align: center !important;
+  }
+  .rtable td[colspan]::before {
+    display: none;
   }
 }
