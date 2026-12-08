@@ -1,10 +1,10 @@
 /*
- * Service worker de DockTime (PWA).
+ * Service worker de Vega Connect (PWA).
  * Estrategia conservadora: los datos SIEMPRE vienen de la red (nunca se muestran
  * citas desactualizadas). Solo se guarda una página "sin conexión" para cuando
  * no hay internet al navegar.
  */
-const CACHE = "docktime-v1";
+const CACHE = "vegaconnect-v1";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {

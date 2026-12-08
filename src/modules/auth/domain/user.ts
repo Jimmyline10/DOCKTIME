@@ -6,7 +6,7 @@ export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 
 export const ROLE_LABEL: Record<Role, string> = {
   admin: "Administrador",
-  operator: "Operador de almacén",
+  operator: "Administrador",
   supplier: "Proveedor",
 };
 

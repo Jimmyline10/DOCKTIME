@@ -1,5 +1,5 @@
 <!-- Supabase → Authentication → Email Templates → "Confirm signup"
-     Asunto: Confirme su registro - DockTime
+     Asunto: Confirme su registro - Vega Connect
      Diseño sobrio (fondo claro, sin imágenes, texto legible) para mejorar la entrega en bandeja principal. -->
 <!DOCTYPE html>
 <html lang="es">
@@ -7,26 +7,26 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f9;padding:32px 12px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;">
   <tr><td align="center">
     <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
-      <tr><td style="padding:24px 32px;border-bottom:3px solid #2450d8;">
-        <span style="font-size:18px;font-weight:700;color:#0f1a2e;">DockTime</span>
+      <tr><td style="padding:24px 32px;border-bottom:3px solid #e30613;">
+        <span style="font-size:18px;font-weight:700;color:#e30613;">Vega Connect</span>
         <span style="font-size:13px;color:#64748b;"> &nbsp;|&nbsp; Sistema de Gestión de Recepción</span>
       </td></tr>
       <tr><td style="padding:32px;color:#334155;font-size:15px;line-height:1.6;">
         <p style="margin:0 0 16px;">Estimado(a) usuario(a):</p>
-        <p style="margin:0 0 16px;">Gracias por registrar a su empresa en el portal de proveedores DockTime. Para activar su cuenta y poder iniciar sesión, confirme su dirección de correo electrónico:</p>
+        <p style="margin:0 0 16px;">Gracias por registrar a su empresa en el portal de proveedores Vega Connect. Para activar su cuenta y poder iniciar sesión, confirme su dirección de correo electrónico:</p>
         <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;">
-          <tr><td style="background:#2450d8;border-radius:6px;">
+          <tr><td style="background:#e30613;border-radius:6px;">
             <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;padding:12px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Confirmar mi correo</a>
           </td></tr>
         </table>
         <p style="margin:0 0 16px;font-size:13px;color:#64748b;">Si el botón no funciona, copie y pegue este enlace en su navegador:<br>
-          <span style="color:#2450d8;word-break:break-all;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email</span></p>
+          <span style="color:#e30613;word-break:break-all;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email</span></p>
         <p style="margin:0;">Si usted no solicitó este registro, puede ignorar este mensaje.</p>
-        <p style="margin:24px 0 0;">Atentamente,<br><strong>Equipo DockTime</strong><br><span style="color:#64748b;font-size:13px;">Área de Recepción · Centro de Distribución</span></p>
+        <p style="margin:24px 0 0;">Atentamente,<br><strong>Equipo Vega Connect</strong><br><span style="color:#64748b;font-size:13px;">Área de Recepción · Centro de Distribución</span></p>
       </td></tr>
       <tr><td style="padding:16px 32px;background:#f8fafc;border-top:1px solid #e2e8f0;color:#94a3b8;font-size:12px;line-height:1.5;">
         Este es un mensaje automático. Por favor, no responda a este correo.<br>
-        DockTime · Plataforma de agendamiento de citas de recepción de proveedores.
+        Vega Connect · Plataforma de agendamiento de citas de recepción de proveedores.
       </td></tr>
     </table>
   </td></tr>

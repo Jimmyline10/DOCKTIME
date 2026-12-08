@@ -9,15 +9,15 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "DockTime · Gestión de citas de recepción", template: "%s · DockTime" },
-  description: "Plataforma empresarial para el agendamiento de citas de recepción de proveedores.",
+  title: { default: "Vega Connect · Portal de proveedores", template: "%s · Vega Connect" },
+  description: "Portal de proveedores de Vega: solicitudes, documentos y citas de entrega.",
   robots: { index: false, follow: false },
-  applicationName: "DockTime",
-  appleWebApp: { capable: true, title: "DockTime", statusBarStyle: "black-translucent" },
+  applicationName: "Vega Connect",
+  appleWebApp: { capable: true, title: "Vega Connect", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#0f1a2e", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#e30613", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

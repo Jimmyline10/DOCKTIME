@@ -4,9 +4,9 @@ import { LogoMark } from "@/shared/ui/logo";
 import loginBg from "../../../public/images/login-bg.png";
 
 const FEATURES = [
-  { icon: CalendarCheck2, title: "Agenda de citas", text: "Programe entregas por andén y horario." },
-  { icon: ClipboardCheck, title: "Bitácora de recepción", text: "Registre llegadas, descargas y documentos." },
-  { icon: BarChart3, title: "Indicadores en tiempo real", text: "Tome decisiones con información al día." },
+  { icon: ClipboardCheck, title: "Solicitud y documentos", text: "Registre su entrega y adjunte la documentación." },
+  { icon: BarChart3, title: "Validación en línea", text: "Siga la aprobación de cada documento en tiempo real." },
+  { icon: CalendarCheck2, title: "Cupo con código QR", text: "Elija su horario y presente su QR en portería." },
 ];
 
 /** Recorte diagonal del panel del formulario sobre la fotografía. */
@@ -16,14 +16,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   const year = new Date().getFullYear();
   return (
     <div className="relative min-h-dvh overflow-hidden bg-slate-50">
-      {/* Fotografía institucional con velo azul marino */}
+      {/* Fotografía institucional con velo rojo oscuro Vega */}
       <div className="absolute inset-y-0 left-0 hidden w-[64%] lg:block">
         <Image src={loginBg} alt="" fill priority placeholder="blur" sizes="64vw" className="object-cover object-left" />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-900/80 to-brand-900/30" />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-navy-950/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#1a0205]/95 via-[#3d050c]/85 to-brand-900/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/40" />
       </div>
 
-      {/* Franja azul y panel claro con corte diagonal */}
+      {/* Franja roja y panel claro con corte diagonal */}
       <div
         className="absolute inset-y-0 right-0 hidden w-[56%] bg-gradient-to-b from-brand-500 via-brand-600 to-brand-400/0 lg:block"
         style={{ clipPath: DIAGONAL, transform: "translateX(-14px)" }}
@@ -39,21 +39,21 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         {/* Columna institucional */}
         <aside className="hidden flex-col justify-between px-12 py-12 text-white lg:flex xl:px-16">
           <div className="flex items-center gap-4">
-            <LogoMark className="h-14 w-14 rounded-xl shadow-lg shadow-brand-900/40" />
+            <LogoMark className="h-14 w-14 rounded-xl shadow-lg shadow-black/40 ring-2 ring-white/20" />
             <div>
               <p className="text-[34px] font-bold leading-none tracking-tight">
-                Dock<span className="text-brand-400">Time</span>
+                Vega <span className="font-semibold text-brand-300">Connect</span>
               </p>
-              <p className="mt-1.5 text-[15px] text-slate-300">Sistema de Gestión de Recepción</p>
+              <p className="mt-1.5 text-[15px] text-slate-300">Portal de Proveedores</p>
             </div>
           </div>
 
           <div className="max-w-xl">
             <h1 className="text-[40px] font-bold leading-[1.15] tracking-tight">
-              Coordine la recepción de sus proveedores <span className="text-brand-400">sin esperas ni colas</span>
+              Su conexión con Vega, <span className="text-brand-300">de la solicitud a la entrega</span>
             </h1>
             <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-slate-300">
-              Programe, controle y dé seguimiento a cada entrega en su centro de distribución de forma rápida, segura y ordenada.
+              Registre su solicitud, cargue sus documentos y reserve su cupo de entrega en nuestro centro de distribución, todo en un solo lugar.
             </p>
             <ul className="mt-10 space-y-4">
               {FEATURES.map(({ icon: Icon, title, text }) => (
@@ -86,7 +86,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <div className="flex items-center gap-2.5 lg:hidden">
               <LogoMark />
               <span className="text-lg font-bold tracking-tight text-slate-900">
-                Dock<span className="text-brand-600">Time</span>
+                Vega <span className="text-brand-600">Connect</span>
               </span>
             </div>
             <p className="flex items-center gap-2 text-[13px] text-slate-500">
@@ -101,7 +101,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
 
-          <p className="text-center text-xs text-slate-400 lg:text-right">© {year} DockTime. Todos los derechos reservados.</p>
+          <p className="text-center text-xs text-slate-400 lg:text-right">© {year} Vega · Vega Connect. Todos los derechos reservados.</p>
         </main>
       </div>
     </div>

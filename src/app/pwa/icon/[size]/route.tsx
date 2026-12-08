@@ -11,11 +11,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ size: st
   const size = Number((await params).size);
   if (!SIZES.has(size)) return new Response("Not found", { status: 404 });
   const maskable = new URL(req.url).searchParams.has("maskable");
-  const inner = maskable ? Math.round(size * 0.72) : size;
+  const inner = maskable ? Math.round(size * 0.86) : size;
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: maskable ? "#1d3274" : "transparent" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#e30613" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={LOGO_DATA_URI} width={inner} height={inner} alt="" />
       </div>

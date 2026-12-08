@@ -35,7 +35,7 @@ export function CardHeader({
 export type BadgeTone = "blue" | "amber" | "violet" | "green" | "red" | "slate";
 
 export const TONES: Record<BadgeTone, string> = {
-  blue: "bg-brand-50 text-brand-700 ring-brand-600/20",
+  blue: "bg-blue-50 text-blue-700 ring-blue-600/20",
   amber: "bg-amber-50 text-amber-800 ring-amber-600/25",
   violet: "bg-violet-50 text-violet-700 ring-violet-600/20",
   green: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
@@ -44,7 +44,7 @@ export const TONES: Record<BadgeTone, string> = {
 };
 
 export const DOTS: Record<BadgeTone, string> = {
-  blue: "bg-brand-500",
+  blue: "bg-blue-500",
   amber: "bg-amber-500",
   violet: "bg-violet-500",
   green: "bg-emerald-500",
@@ -94,7 +94,7 @@ export function PageHeader({
 
 const STAT_ICON: Record<BadgeTone, string> = {
   green: "bg-emerald-50 text-emerald-600",
-  blue: "bg-brand-50 text-brand-600",
+  blue: "bg-blue-50 text-blue-600",
   amber: "bg-amber-50 text-amber-600",
   violet: "bg-violet-50 text-violet-600",
   red: "bg-red-50 text-red-600",

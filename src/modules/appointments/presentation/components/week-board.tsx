@@ -17,7 +17,7 @@ import type { BoardData, BoardDock, BoardSlot } from "./board-types";
 
 /** Tarjeta de cita compacta: borde y texto del color del estado (estilo tablero de recepción). */
 const TONE_CARD: Record<Tone, string> = {
-  blue: "border-brand-300 bg-brand-50 text-brand-800 hover:border-brand-500",
+  blue: "border-blue-300 bg-blue-50 text-blue-800 hover:border-blue-500",
   amber: "border-amber-300 bg-amber-50 text-amber-800 hover:border-amber-500",
   violet: "border-violet-300 bg-violet-50 text-violet-800 hover:border-violet-500",
   green: "border-emerald-300 bg-emerald-50 text-emerald-800 hover:border-emerald-500",
@@ -25,7 +25,7 @@ const TONE_CARD: Record<Tone, string> = {
   slate: "border-slate-300 bg-slate-100 text-slate-600",
 };
 const TONE_DOT: Record<Tone, string> = {
-  blue: "bg-brand-500",
+  blue: "bg-blue-500",
   amber: "bg-amber-500",
   violet: "bg-violet-500",
   green: "bg-emerald-500",

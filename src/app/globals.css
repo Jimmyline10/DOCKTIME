@@ -1,33 +1,33 @@
 @import "tailwindcss";
 
 /*
- * DockTime · Sistema de diseño corporativo (tema claro tipo ERP)
- * - brand: azul corporativo para acciones primarias y estados activos
- * - navy:  barra lateral y paneles institucionales
+ * Vega Connect · Sistema de diseño corporativo (rojo y blanco Vega)
+ * - brand: rojo Vega para acciones primarias y estados activos
+ * - navy:  rojos profundos para la barra lateral y paneles institucionales
  * - canvas: fondo de la zona de trabajo
  */
 @theme {
   --font-sans: var(--font-inter), "Segoe UI", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-brand-50: #eef4ff;
-  --color-brand-100: #dbe6fe;
-  --color-brand-200: #bfd3fe;
-  --color-brand-300: #93b4fd;
-  --color-brand-400: #608bf8;
-  --color-brand-500: #3b67f0;
-  --color-brand-600: #2450d8;
-  --color-brand-700: #1d40b4;
-  --color-brand-800: #1d3791;
-  --color-brand-900: #1d3274;
+  --color-brand-50: #fff1f2;
+  --color-brand-100: #ffe1e3;
+  --color-brand-200: #ffc7cc;
+  --color-brand-300: #ff9ba4;
+  --color-brand-400: #fb5d6b;
+  --color-brand-500: #f22c3e;
+  --color-brand-600: #e30613;
+  --color-brand-700: #bf0712;
+  --color-brand-800: #9d0b15;
+  --color-brand-900: #820f18;
 
-  --color-navy-950: #0a1222;
-  --color-navy-900: #0f1a2e;
-  --color-navy-800: #17243d;
-  --color-navy-700: #22314f;
-  --color-navy-600: #34456a;
+  --color-navy-950: #3d050c;
+  --color-navy-900: #c40815;
+  --color-navy-800: #9d0b15;
+  --color-navy-700: #ad0915;
+  --color-navy-600: #e5404c;
 
-  --color-canvas: #f3f5f9;
+  --color-canvas: #f6f6f7;
 
   --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.05);
   --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.04);

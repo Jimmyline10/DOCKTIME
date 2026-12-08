@@ -8,6 +8,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Excluye estáticos y recursos PWA (manifiesto, service worker, íconos, página offline).
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon|manifest.webmanifest|sw.js|offline.html|pwa/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|js|html)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon|manifest.webmanifest|sw.js|offline.html|pwa/|brand/|icon.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|js|html)$).*)",
   ],
 };

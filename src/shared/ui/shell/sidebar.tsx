@@ -54,19 +54,19 @@ function SidebarContent({ role, companyName, onClose }: { role: Role; companyNam
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center justify-between border-b border-white/[0.06] px-4">
+      <div className="flex h-14 items-center justify-between border-b border-white/15 px-4">
         <Logo tone="dark" />
         {onClose && (
-          <button className="rounded-md p-1.5 text-slate-400 hover:bg-white/5 hover:text-white" onClick={onClose} aria-label="Cerrar menú">
+          <button className="rounded-md p-1.5 text-white/80 hover:bg-white/10 hover:text-white" onClick={onClose} aria-label="Cerrar menú">
             <X className="h-4 w-4" />
           </button>
         )}
       </div>
 
       {companyName && (
-        <div className="border-b border-white/[0.06] px-4 py-3">
-          <p className="text-[11px] font-medium text-slate-500">Empresa</p>
-          <p className="mt-0.5 truncate text-[13px] font-medium text-slate-200" title={companyName}>
+        <div className="border-b border-white/15 px-4 py-3">
+          <p className="text-[11px] font-medium text-white/65">Empresa</p>
+          <p className="mt-0.5 truncate text-[13px] font-semibold text-white" title={companyName}>
             {companyName}
           </p>
         </div>
@@ -75,7 +75,7 @@ function SidebarContent({ role, companyName, onClose }: { role: Role; companyNam
       <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4">
         {sections.map((section) => (
           <div key={section}>
-            <p className="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{SECTION_LABEL[section]}</p>
+            <p className="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/60">{SECTION_LABEL[section]}</p>
             <ul className="space-y-0.5">
               {items
                 .filter((i) => i.section === section)
@@ -89,11 +89,11 @@ function SidebarContent({ role, companyName, onClose }: { role: Role; companyNam
                         aria-current={active ? "page" : undefined}
                         className={cn(
                           "relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors",
-                          active ? "bg-white/[0.08] text-white" : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-100",
+                          active ? "bg-white font-semibold text-brand-700 shadow-sm" : "text-white/85 hover:bg-white/10 hover:text-white",
                         )}
                       >
-                        {active && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-r bg-brand-400" />}
-                        <Icon className={cn("h-4 w-4 shrink-0", active ? "text-brand-300" : "text-slate-500")} />
+                        
+                        <Icon className={cn("h-4 w-4 shrink-0", active ? "text-brand-600" : "text-white/70")} />
                         {item.label}
                       </Link>
                     </li>
@@ -104,8 +104,8 @@ function SidebarContent({ role, companyName, onClose }: { role: Role; companyNam
         ))}
       </nav>
 
-      <div className="border-t border-white/[0.06] px-4 py-3 text-[11px] text-slate-500">
-        DockTime ERP · v1.0
+      <div className="border-t border-white/15 px-4 py-3 text-[11px] text-white/60">
+        Vega Connect · v2.0
       </div>
     </div>
   );
@@ -227,13 +227,13 @@ export function AppShell({ role, fullName, email, avatarUrl, companyName, contex
 
   return (
     <div className="min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 bg-navy-900 lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 bg-gradient-to-b from-brand-600 to-brand-800 lg:block">
         <SidebarContent role={role} companyName={companyName} />
       </aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 animate-fade-in bg-slate-900/50" onClick={() => setOpen(false)} />
-          <aside className="relative h-full w-64 animate-slide-in bg-navy-900">
+          <aside className="relative h-full w-64 animate-slide-in bg-gradient-to-b from-brand-600 to-brand-800">
             <SidebarContent role={role} companyName={companyName} onClose={() => setOpen(false)} />
           </aside>
         </div>

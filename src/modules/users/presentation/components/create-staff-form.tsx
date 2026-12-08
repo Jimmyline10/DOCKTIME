@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { UserPlus } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import { Field, Input, Select } from "@/shared/ui/form";
+import { Field, Input } from "@/shared/ui/form";
 import { Modal } from "@/shared/ui/modal";
 import { Alert } from "@/shared/ui/primitives";
 import { createStaffUserAction } from "../actions";
@@ -51,12 +51,8 @@ export function CreateStaffButton({ available }: { available: boolean }) {
             <Field label="Correo" required error={fe.email}>
               <Input name="email" type="email" invalid={!!fe.email} />
             </Field>
-            <Field label="Rol" required>
-              <Select name="role" defaultValue="operator">
-                <option value="operator">Operador de almacén</option>
-                <option value="admin">Administrador</option>
-              </Select>
-            </Field>
+            {/* Por ahora el sistema maneja dos roles: Proveedor y Administrador. */}
+            <input type="hidden" name="role" value="admin" />
             <Field label="Contraseña temporal" required error={fe.password} hint="Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.">
               <Input name="password" type="text" autoComplete="off" invalid={!!fe.password} />
             </Field>
