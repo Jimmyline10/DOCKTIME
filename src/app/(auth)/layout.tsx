@@ -9,25 +9,25 @@ const FEATURES = [
   { icon: CalendarCheck2, title: "Cupo con código QR", text: "Elija su horario y presente su QR en portería." },
 ];
 
-/** Panel del formulario con borde diagonal hacia la fotografía (lado derecho). */
-const DIAGONAL = "polygon(0 0, 100% 0, 88% 100%, 0 100%)";
+/** Panel del formulario (derecha) con borde diagonal hacia la fotografía (lado izquierdo). */
+const DIAGONAL = "polygon(12% 0, 100% 0, 100% 100%, 0 100%)";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const year = new Date().getFullYear();
   return (
     <div className="relative min-h-dvh overflow-hidden bg-slate-900">
       {/* Fotografía del centro de distribución: visible en todas las pantallas */}
-      <Image src={loginBg} alt="" fill priority placeholder="blur" sizes="100vw" className="object-cover object-[70%_center]" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/35 lg:bg-gradient-to-l lg:from-black/60 lg:via-black/15 lg:to-transparent" />
+      <Image src={loginBg} alt="" fill priority placeholder="blur" sizes="100vw" className="object-cover object-[30%_center]" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/35 lg:bg-gradient-to-r lg:from-black/60 lg:via-black/15 lg:to-transparent" />
 
-      <div className="relative z-10 grid min-h-dvh lg:grid-cols-[minmax(500px,46%)_1fr] has-[.auth-wide]:lg:grid-cols-[minmax(640px,58%)_1fr]">
-        {/* Columna del formulario (izquierda) */}
-        <main className="relative flex flex-col px-4 py-5 sm:px-10 lg:py-8 lg:pl-12 lg:pr-24">
+      <div className="relative z-10 grid min-h-dvh lg:grid-cols-[1fr_minmax(500px,46%)] has-[.auth-wide]:lg:grid-cols-[1fr_minmax(640px,58%)]">
+        {/* Columna del formulario (derecha) */}
+        <main className="relative flex flex-col px-4 py-5 sm:px-10 lg:order-2 lg:py-8 lg:pl-24 lg:pr-12">
           {/* Franja roja + panel blanco con corte diagonal (solo escritorio) */}
-          <div className="absolute inset-0 hidden bg-brand-600 lg:block" style={{ clipPath: DIAGONAL, transform: "translateX(14px)" }} aria-hidden />
+          <div className="absolute inset-0 hidden bg-brand-600 lg:block" style={{ clipPath: DIAGONAL, transform: "translateX(-14px)" }} aria-hidden />
           <div className="absolute inset-0 hidden bg-gradient-to-br from-white via-white to-brand-50 lg:block" style={{ clipPath: DIAGONAL }} aria-hidden />
 
-          <div className="relative flex items-center justify-between gap-4">
+          <div className="relative flex items-center justify-between gap-4 lg:flex-row-reverse">
             <div className="flex items-center gap-2.5">
               <LogoMark className="h-11 w-11 rounded-xl shadow-md" />
               <div className="leading-none">
@@ -42,19 +42,19 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </p>
           </div>
 
-          <div className="relative flex flex-1 items-center justify-center py-6 lg:justify-start">
+          <div className="relative flex flex-1 items-center justify-center py-6 lg:justify-end">
             <div className="w-full max-w-[500px] rounded-2xl border border-white/60 bg-white/[0.97] p-6 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.55)] backdrop-blur sm:p-9 lg:border-slate-200/80 lg:shadow-[0_24px_60px_-24px_rgb(15_26_46/0.35)] has-[.auth-wide]:max-w-[700px]">
               <span className="mb-6 block h-1 w-14 rounded-full bg-brand-600" />
               {children}
             </div>
           </div>
 
-          <p className="relative text-center text-xs text-white/75 lg:text-left lg:text-slate-400">© {year} Vega · Vega Connect. Todos los derechos reservados.</p>
+          <p className="relative text-center text-xs text-white/75 lg:text-right lg:text-slate-400">© {year} Vega · Vega Connect. Todos los derechos reservados.</p>
         </main>
 
-        {/* Columna institucional sobre la fotografía (derecha) */}
-        <aside className="hidden flex-col justify-end px-12 py-12 text-white lg:flex xl:px-16">
-          <div className="ml-auto max-w-xl rounded-2xl border border-white/15 bg-black/35 p-8 backdrop-blur-md">
+        {/* Columna institucional sobre la fotografía (izquierda) */}
+        <aside className="hidden flex-col justify-end px-12 py-12 text-white lg:order-1 lg:flex xl:px-16">
+          <div className="mr-auto max-w-xl rounded-2xl border border-white/15 bg-black/35 p-8 backdrop-blur-md">
             <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-600 px-3 py-1 text-[12px] font-bold uppercase tracking-wide">
               <ShieldCheck className="h-4 w-4" /> Centro de distribución Vega
             </p>
