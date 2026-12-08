@@ -98,6 +98,8 @@
  * ======================================================================== */
 @layer base {
   html {
+    /* Fondo neutro: Android pinta la zona de la barra de gestos con el fondo de la página. */
+    background-color: #ffffff;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
   }
