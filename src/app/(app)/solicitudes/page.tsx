@@ -98,7 +98,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
           <form method="get" className="ml-auto flex items-center gap-2">
             {status && <input type="hidden" name="estado" value={status} />}
             <div className="w-64">
-              <Input name="q" defaultValue={q} maxLength={40} placeholder="Código u orden de compra" icon={<Search className="h-4 w-4" />} />
+              <Input name="q" defaultValue={q} maxLength={40} placeholder="N° de solicitud" icon={<Search className="h-4 w-4" />} />
             </div>
             <Button type="submit" variant="outline" size="sm">
               Buscar
@@ -138,7 +138,6 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
               <tr>
                 <Th>Solicitud</Th>
                 {staff && <Th>Proveedor</Th>}
-                <Th>Orden de compra</Th>
                 <Th>Motivo / categoría</Th>
                 <Th>Documentos</Th>
                 <Th>Estado</Th>
@@ -161,7 +160,6 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                         <p className="font-mono text-xs text-slate-500">RUC {r.ruc}</p>
                       </Td>
                     )}
-                    <Td className="font-mono">{r.purchaseOrder}</Td>
                     <Td>
                       <p>{r.motive}</p>
                       <p className="text-xs text-slate-500">{r.category}</p>

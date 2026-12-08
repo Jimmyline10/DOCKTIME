@@ -63,11 +63,10 @@ export const VEHICLE_DOCS = (kind: VehicleKind): { kind: DocKind; required: bool
   { kind: "soat", required: kind === "vehiculo" },
   { kind: "revision_tecnica", required: false },
 ];
+/** Documentos de la mercadería: solo factura y guía de remisión (ambas obligatorias). */
 export const CARGO_DOCS: { kind: DocKind; required: boolean; numbered: boolean }[] = [
-  { kind: "orden_compra", required: true, numbered: true },
+  { kind: "factura", required: true, numbered: true },
   { kind: "guia_remision", required: true, numbered: true },
-  { kind: "factura", required: false, numbered: true },
-  { kind: "otro", required: false, numbered: false },
 ];
 
 export type VisitorType = "driver" | "helper";

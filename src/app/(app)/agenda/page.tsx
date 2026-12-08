@@ -84,7 +84,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
             <p className="min-w-0 flex-1">
               {active ? (
                 <>
-                  Eligiendo cupo para la solicitud <b className="font-mono">{active.code}</b> (OC {active.purchaseOrder}). Haga clic en un espacio libre.
+                  Eligiendo cupo para la solicitud <b className="font-mono">{active.code}</b> ({active.category}). Haga clic en un espacio libre.
                 </>
               ) : (
                 <>

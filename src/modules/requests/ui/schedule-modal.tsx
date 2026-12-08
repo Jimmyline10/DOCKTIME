@@ -17,7 +17,7 @@ import { AppointmentQr } from "./qr-code";
 export interface ApprovedRequestOption {
   id: string;
   code: string;
-  purchaseOrder: string;
+  category: string;
 }
 
 export interface ScheduleSlot {
@@ -147,7 +147,7 @@ export function ScheduleRequestModal({
             <Select value={requestId} onChange={(e) => setRequestId(e.target.value)}>
               {requests.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.code} · OC {r.purchaseOrder}
+                  {r.code} · {r.category}
                 </option>
               ))}
             </Select>

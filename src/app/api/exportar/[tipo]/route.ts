@@ -60,12 +60,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ tipo
     const status = REQUEST_STATUSES.includes(estado as RequestStatus) ? (estado as RequestStatus) : undefined;
     const items = await listRequests({ status, q });
     body = csv([
-      ["Solicitud", "Estado", ...(staff ? ["Proveedor", "RUC"] : []), "Orden de compra", "Motivo", "Categoría", "Pallets", "Documentos", "Aprobados", "Rechazados", "Registrada", "Enviada"],
+      ["Solicitud", "Estado", ...(staff ? ["Proveedor", "RUC"] : []), "Motivo", "Categoría", "Pallets", "Documentos", "Aprobados", "Rechazados", "Registrada", "Enviada"],
       ...items.map((r) => [
         r.code,
         REQUEST_STATUS_META[r.status].label,
         ...(staff ? [r.companyName, r.ruc] : []),
-        r.purchaseOrder,
         r.motive,
         r.category,
         r.palletsQty,

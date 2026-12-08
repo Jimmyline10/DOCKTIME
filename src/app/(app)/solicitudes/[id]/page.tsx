@@ -36,7 +36,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
             Solicitud <span className="font-mono">{r.code}</span>
           </span>
         }
-        description={`OC ${r.purchaseOrder} · ${r.motive} · registrada el ${formatDateTime(r.createdAt)}`}
+        description={`${r.category} · ${r.motive} · registrada el ${formatDateTime(r.createdAt)}`}
       />
       <RequestWorkspace request={r} staff={staff} categories={categories} />
     </>

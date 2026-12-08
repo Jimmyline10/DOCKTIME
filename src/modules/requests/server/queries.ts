@@ -11,7 +11,6 @@ export interface RequestSummary {
   status: RequestStatus;
   motive: string;
   category: string;
-  purchaseOrder: string;
   palletsQty: number;
   createdAt: string;
   submittedAt: string | null;
@@ -81,7 +80,6 @@ type Row = {
   status: RequestStatus;
   motive: string;
   category: string;
-  purchase_order: string;
   pallets_qty: number;
   created_at: string;
   submitted_at: string | null;
@@ -91,7 +89,7 @@ type Row = {
 };
 
 const SUMMARY_COLUMNS =
-  "id, code, status, motive, category, purchase_order, pallets_qty, created_at, submitted_at, appointment_id, company:companies(business_name, ruc), request_documents(status)";
+  "id, code, status, motive, category, pallets_qty, created_at, submitted_at, appointment_id, company:companies(business_name, ruc), request_documents(status)";
 
 function toSummary(r: Row): RequestSummary {
   const docs = r.request_documents ?? [];
@@ -101,7 +99,6 @@ function toSummary(r: Row): RequestSummary {
     status: r.status,
     motive: r.motive,
     category: r.category,
-    purchaseOrder: r.purchase_order,
     palletsQty: r.pallets_qty,
     createdAt: r.created_at,
     submittedAt: r.submitted_at,
@@ -123,7 +120,7 @@ export async function listRequests(filter: { status?: RequestStatus; q?: string 
   if (filter.status) q = q.eq("status", filter.status);
   if (filter.q) {
     const term = filter.q.replace(/[^A-Za-z0-9 -]/g, "").trim().toUpperCase();
-    if (term) q = q.or(`code.ilike.%${term}%,purchase_order.ilike.%${term}%`);
+    if (term) q = q.ilike("code", `%${term}%`);
   }
   const { data, error } = await q.returns<Row[]>();
   if (error) throw error;
@@ -131,14 +128,14 @@ export async function listRequests(filter: { status?: RequestStatus; q?: string 
 }
 
 /** Solicitudes aprobadas (listas para elegir cupo) de la empresa del usuario. */
-export async function listApprovedRequests(): Promise<{ id: string; code: string; purchaseOrder: string }[]> {
+export async function listApprovedRequests(): Promise<{ id: string; code: string; category: string }[]> {
   const sb = await createSupabaseServerClient();
   const { data } = await sb
     .from("appointment_requests")
-    .select("id, code, purchase_order")
+    .select("id, code, category")
     .eq("status", "approved")
     .order("created_at", { ascending: true });
-  return (data ?? []).map((r: { id: string; code: string; purchase_order: string }) => ({ id: r.id, code: r.code, purchaseOrder: r.purchase_order }));
+  return (data ?? []).map((r: { id: string; code: string; category: string }) => ({ id: r.id, code: r.code, category: r.category }));
 }
 
 export const getRequest = cache(async (id: string): Promise<RequestDetail | null> => {

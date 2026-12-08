@@ -59,7 +59,6 @@ export async function createRequestAction(raw: unknown): Promise<Result<{ id: st
       weight_kg: d.weightKg,
       packages_qty: d.packagesQty,
       pallets_qty: d.palletsQty,
-      purchase_order: d.purchaseOrder,
       description: d.description,
     })
     .select("id")
@@ -86,7 +85,6 @@ export async function updateRequestDataAction(id: string, raw: unknown): Promise
       weight_kg: d.weightKg,
       packages_qty: d.packagesQty,
       pallets_qty: d.palletsQty,
-      purchase_order: d.purchaseOrder,
       description: d.description,
     })
     .eq("id", id)

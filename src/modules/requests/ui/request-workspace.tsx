@@ -203,7 +203,6 @@ export function RequestWorkspace({ request: r, staff, categories }: { request: R
                 weightKg: String(r.weightKg),
                 packagesQty: String(r.packagesQty),
                 palletsQty: String(r.palletsQty),
-                purchaseOrder: r.purchaseOrder,
                 description: r.description ?? "",
               }}
             />
@@ -329,7 +328,7 @@ export function RequestWorkspace({ request: r, staff, categories }: { request: R
 
           {tab === "carga" && (
             <div className="space-y-3">
-              <SectionTitle title="Documentos de la mercadería" hint="Orden de compra y guía de remisión son obligatorias. Ingrese el número al cargar cada documento." />
+              <SectionTitle title="Documentos de la mercadería" hint="Factura y guía de remisión son obligatorias. Ingrese el número al cargar cada documento." />
               <DocTable>
               {CARGO_DOCS.map((d, i) => (
                 <DocSlot

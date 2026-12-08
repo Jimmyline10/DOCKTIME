@@ -19,7 +19,6 @@ export interface RequestDataValues {
   weightKg: string;
   packagesQty: string;
   palletsQty: string;
-  purchaseOrder: string;
   description: string;
 }
 
@@ -31,7 +30,6 @@ const EMPTY: RequestDataValues = {
   weightKg: "",
   packagesQty: "",
   palletsQty: "0",
-  purchaseOrder: "",
   description: "",
 };
 
@@ -142,16 +140,6 @@ export function RequestDataForm({
               </option>
             ))}
           </Select>
-        </Field>
-        <Field label="N° de orden de compra" required error={err("purchaseOrder")} hint="Emitida por Vega. Ej. OC-2026-00123">
-          <Input
-            value={values.purchaseOrder}
-            maxLength={20}
-            onChange={(e) => set("purchaseOrder", e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""))}
-            invalid={!!err("purchaseOrder")}
-            placeholder="OC-2026-00123"
-            className="font-mono uppercase"
-          />
         </Field>
         <Field label="Peso total (kg)" required error={err("weightKg")}>
           <Input

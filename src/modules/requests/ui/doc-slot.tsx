@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Ban, Check, CircleCheck, Eye, FileUp, Loader2, Trash2, Upload, X } from "lucide-react";
+import { docNumberError } from "@/modules/appointments/domain/booking-rules";
 import { formatDateTime } from "@/shared/lib/dates";
 import { getSupabaseBrowserClient } from "@/shared/lib/supabase/browser";
 import { cn, formatBytes } from "@/shared/lib/utils";
@@ -64,9 +65,12 @@ export function DocSlot(p: DocSlotProps) {
   async function upload() {
     if (!pick) return;
     const num = docNumber.trim().toUpperCase();
-    if (p.numbered && !/^[A-Z0-9-]{3,30}$/.test(num)) {
-      setNumberError("Ingrese el número del documento (3 a 30 caracteres: letras, números y guiones)");
-      return;
+    if (p.numbered) {
+      const msg = p.kind === "factura" || p.kind === "guia_remision" ? docNumberError(p.kind === "factura" ? "invoice" : "guide", num) : /^[A-Z0-9-]{3,30}$/.test(num) ? null : "Número inválido";
+      if (msg) {
+        setNumberError(msg);
+        return;
+      }
     }
     setUploading(true);
     const sb = getSupabaseBrowserClient();
@@ -256,7 +260,7 @@ export function DocSlot(p: DocSlotProps) {
                       autoFocus
                       value={docNumber}
                       maxLength={30}
-                      placeholder={p.kind === "guia_remision" ? "N° de guía · T001-00004567" : p.kind === "factura" ? "N° de factura · F001-00012345" : "N° de orden de compra"}
+                      placeholder={p.kind === "guia_remision" ? "N° de guía · T001-00004567" : "N° de factura · F001-00012345"}
                       onChange={(e) => {
                         setDocNumber(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""));
                         setNumberError(undefined);

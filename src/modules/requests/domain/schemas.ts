@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { collapse, dniError, notesError, personError, plateError } from "@/modules/appointments/domain/booking-rules";
+import { collapse, dniError, docNumberError, notesError, personError, plateError } from "@/modules/appointments/domain/booking-rules";
 import { normalizePlate } from "@/modules/appointments/domain/plate";
 import { CARGO_TYPES, MOTIVES, UNIT_TYPES } from "./catalog";
 
@@ -41,13 +41,6 @@ export const requestDataSchema = z.object({
     ),
   packagesQty: intIn(1, 100000, "la cantidad de bultos"),
   palletsQty: intIn(0, 999, "la cantidad de pallets"),
-  purchaseOrder: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .min(3, "Ingrese el N° de orden de compra")
-    .max(20, "Máximo 20 caracteres")
-    .regex(/^[A-Z0-9-]+$/, "Solo letras, números y guiones"),
   description: z
     .string()
     .optional()
@@ -122,8 +115,10 @@ export const documentSchema = z
   .superRefine((d, ctx) => {
     if (d.ownerKind === "visitor" && !d.visitorId) ctx.addIssue({ code: "custom", message: "Falta el visitante" });
     if (d.ownerKind === "vehicle" && !d.vehicleId) ctx.addIssue({ code: "custom", message: "Falta el vehículo" });
-    if (["guia_remision", "orden_compra", "factura"].includes(d.docKind) && !d.docNumber)
-      ctx.addIssue({ code: "custom", path: ["docNumber"], message: "Ingrese el número del documento" });
+    if (d.docKind === "factura" || d.docKind === "guia_remision") {
+      const msg = docNumberError(d.docKind === "factura" ? "invoice" : "guide", d.docNumber ?? "");
+      if (msg) ctx.addIssue({ code: "custom", path: ["docNumber"], message: msg });
+    }
   });
 export type DocumentInput = z.infer<typeof documentSchema>;
 

@@ -148,7 +148,7 @@ const safeRequests = () => listRequests().catch(() => [] as RequestSummary[]);
 /* ------------------------------------------------------------------ pasos del proceso (proveedor) */
 
 const STEPS: { title: string; text: string; status: RequestStatus[]; icon: LucideIcon }[] = [
-  { title: "Registre su solicitud", text: "Datos de la entrega y orden de compra", status: ["draft"], icon: FilePlus2 },
+  { title: "Registre su solicitud", text: "Datos de la entrega", status: ["draft"], icon: FilePlus2 },
   { title: "Adjunte documentos", text: "Conductor, unidad y carga", status: ["observed"], icon: FileCheck2 },
   { title: "Revisión de Vega", text: "Validación documentaria", status: ["in_review"], icon: Hourglass },
   { title: "Elija cupo y obtenga su QR", text: "Preséntelo en portería", status: ["approved", "scheduled"], icon: QrCode },
@@ -215,7 +215,6 @@ function RequestsTable({ items }: { items: RequestSummary[] }) {
       <thead>
         <tr>
           <Th>Solicitud</Th>
-          <Th>Orden de compra</Th>
           <Th>Motivo</Th>
           <Th>Documentos</Th>
           <Th>Estado</Th>
@@ -230,7 +229,6 @@ function RequestsTable({ items }: { items: RequestSummary[] }) {
                 {r.code}
               </Link>
             </Td>
-            <Td className="font-mono">{r.purchaseOrder}</Td>
             <Td>{r.motive}</Td>
             <Td className="text-xs">
               {r.docs.total} cargado(s){r.docs.rejected > 0 && <span className="ml-1 font-semibold text-red-700">· {r.docs.rejected} rechazado(s)</span>}
@@ -565,7 +563,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <form method="get" action="/panel" className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-3">
           <input type="hidden" name="vista" value={vista} />
           <div className="w-full sm:w-56">
-            <Input name="q" defaultValue={q} maxLength={40} placeholder={isReq ? "N° de solicitud u OC" : "N° de cita, placa o conductor"} icon={<Search className="h-4 w-4" />} />
+            <Input name="q" defaultValue={q} maxLength={40} placeholder={isReq ? "N° de solicitud" : "N° de cita, placa o conductor"} icon={<Search className="h-4 w-4" />} />
           </div>
           <div className="w-[calc(50%-4px)] sm:w-48">
             <Select name="estado" defaultValue={sp.estado ?? ""}>

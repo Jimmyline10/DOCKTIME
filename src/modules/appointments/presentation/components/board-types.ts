@@ -41,6 +41,6 @@ export interface BoardData {
   appointments: Record<string, StaffAppointmentSummary>;
   booking: BookingContext;
   /** Proveedor: solicitudes aprobadas (listas para elegir cupo) y la preseleccionada. */
-  requests?: { id: string; code: string; purchaseOrder: string }[];
+  requests?: { id: string; code: string; category: string }[];
   activeRequestId?: string | null;
 }
