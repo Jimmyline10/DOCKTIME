@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { UserCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { normalizePlate } from "@/modules/appointments/domain/plate";
@@ -146,11 +147,17 @@ export function VehicleModal({
   requestId: string;
   open: boolean;
   onClose: () => void;
-  drivers: { id: string; fullName: string }[];
+  /** Conductores de la solicitud (el principal primero) y si ya manejan otro vehículo. */
+  drivers: { id: string; fullName: string; busy?: boolean }[];
 }) {
   const router = useRouter();
-  const blank = { plate: "", vehicleKind: "vehiculo" as string, driverId: "" };
+  // Conductor automático: el primero libre (o el principal si todos ya tienen vehículo).
+  const autoDriver = (drivers.find((d) => !d.busy) ?? drivers[0])?.id ?? "";
+  const blank = { plate: "", vehicleKind: "vehiculo" as string, driverId: autoDriver };
   const [v, setV] = useState(blank);
+  useEffect(() => {
+    if (open) setV((x) => (x.driverId && drivers.some((d) => d.id === x.driverId) ? x : { ...x, driverId: autoDriver }));
+  }, [open, autoDriver, drivers]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [tried, setTried] = useState(false);
   const [pending, start] = useTransition();
@@ -227,18 +234,28 @@ export function VehicleModal({
             className="font-mono uppercase"
           />
         </Field>
-        {v.vehicleKind === "vehiculo" && drivers.length > 0 && (
-          <Field label="Conductor asignado" error={errors.driverId}>
-            <Select value={v.driverId} onChange={(e) => set("driverId", e.target.value)}>
-              <option value="">Sin asignar</option>
-              {drivers.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.fullName}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        )}
+        {v.vehicleKind === "vehiculo" &&
+          (drivers.length === 1 ? (
+            <div className="flex items-center gap-2 rounded-md bg-emerald-50 px-3 py-2.5 text-[13px] text-emerald-900 ring-1 ring-inset ring-emerald-200">
+              <UserCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+              <span>
+                Conductor asignado automáticamente: <b>{drivers[0].fullName}</b>
+              </span>
+            </div>
+          ) : drivers.length > 1 ? (
+            <Field label="Conductor asignado" hint="Se asignó automáticamente; cámbielo solo si maneja otro conductor." error={errors.driverId}>
+              <Select value={v.driverId} onChange={(e) => set("driverId", e.target.value)}>
+                {drivers.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.fullName}
+                    {d.busy ? " (ya tiene vehículo)" : ""}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          ) : (
+            <p className="text-xs text-slate-500">El conductor se asignará automáticamente cuando lo registre en Visitantes.</p>
+          ))}
       </div>
     </Modal>
   );

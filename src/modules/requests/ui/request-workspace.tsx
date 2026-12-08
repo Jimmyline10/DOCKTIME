@@ -442,7 +442,10 @@ export function RequestWorkspace({
         requestId={r.id}
         open={vehicleOpen}
         onClose={() => setVehicleOpen(false)}
-        drivers={r.visitors.filter((v) => v.visitorType === "driver").map((v) => ({ id: v.id, fullName: v.fullName }))}
+        drivers={r.visitors
+          .filter((v) => v.visitorType === "driver")
+          .sort((a, b) => Number(b.isMain) - Number(a.isMain))
+          .map((v) => ({ id: v.id, fullName: v.fullName, busy: r.vehicles.some((x) => x.driverId === v.id) }))}
       />
 
       <Modal

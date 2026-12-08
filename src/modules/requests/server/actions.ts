@@ -105,16 +105,29 @@ export async function addVisitorAction(raw: unknown): Promise<Result> {
   const v = parsed.data;
   const sb = await createSupabaseServerClient();
   if (v.isMain) await sb.from("request_visitors").update({ is_main: false }).eq("request_id", v.requestId);
-  const { error } = await sb.from("request_visitors").insert({
-    request_id: v.requestId,
-    dni: v.dni,
-    full_name: v.fullName.toUpperCase(),
-    phone: v.phone,
-    email: v.email,
-    visitor_type: v.visitorType,
-    is_main: v.isMain,
-  });
-  if (error) return fail(dbError(error, "No se pudo agregar el visitante."));
+  const { data: created, error } = await sb
+    .from("request_visitors")
+    .insert({
+      request_id: v.requestId,
+      dni: v.dni,
+      full_name: v.fullName.toUpperCase(),
+      phone: v.phone,
+      email: v.email,
+      visitor_type: v.visitorType,
+      is_main: v.isMain,
+    })
+    .select("id")
+    .single<{ id: string }>();
+  if (error || !created) return fail(dbError(error, "No se pudo agregar el visitante."));
+  // Conductor nuevo: se asigna solo a los vehículos que aún no tienen conductor.
+  if (v.visitorType === "driver") {
+    await sb
+      .from("request_vehicles")
+      .update({ driver_id: created.id })
+      .eq("request_id", v.requestId)
+      .eq("vehicle_kind", "vehiculo")
+      .is("driver_id", null);
+  }
   refresh(v.requestId);
   return ok(undefined);
 }
@@ -131,6 +144,21 @@ export async function removeVisitorAction(requestId: string, visitorId: string):
   return ok(undefined);
 }
 
+/**
+ * Conductor del vehículo, automático: el elegido (si es conductor de esta solicitud) o,
+ * si no se eligió, el primer conductor que aún no maneja otro vehículo (el principal primero).
+ */
+async function pickDriver(sb: Awaited<ReturnType<typeof createSupabaseServerClient>>, requestId: string, wanted: string | null) {
+  const [drivers, vehicles] = await Promise.all([
+    sb.from("request_visitors").select("id").eq("request_id", requestId).eq("visitor_type", "driver").order("is_main", { ascending: false }).order("created_at"),
+    sb.from("request_vehicles").select("driver_id").eq("request_id", requestId).not("driver_id", "is", null),
+  ]);
+  const ids = (drivers.data ?? []).map((d: { id: string }) => d.id);
+  if (wanted && ids.includes(wanted)) return wanted;
+  const busy = new Set((vehicles.data ?? []).map((x: { driver_id: string }) => x.driver_id));
+  return ids.find((id) => !busy.has(id)) ?? ids[0] ?? null;
+}
+
 export async function addVehicleAction(raw: unknown): Promise<Result> {
   const user = await activeUser();
   if (!user) return fail(toUserMessage("USER_NOT_ACTIVE"));
@@ -138,9 +166,10 @@ export async function addVehicleAction(raw: unknown): Promise<Result> {
   if (!parsed.success) return fail("Revise los datos del vehículo", fieldErrors(parsed.error.issues));
   const v = parsed.data;
   const sb = await createSupabaseServerClient();
+  const driverId = v.vehicleKind === "vehiculo" ? await pickDriver(sb, v.requestId, v.driverId ?? null) : null;
   const { error } = await sb
     .from("request_vehicles")
-    .insert({ request_id: v.requestId, plate: v.plate, vehicle_kind: v.vehicleKind, driver_id: v.driverId ?? null });
+    .insert({ request_id: v.requestId, plate: v.plate, vehicle_kind: v.vehicleKind, driver_id: driverId });
   if (error) return fail(dbError(error, "No se pudo agregar el vehículo."));
   refresh(v.requestId);
   return ok(undefined);
