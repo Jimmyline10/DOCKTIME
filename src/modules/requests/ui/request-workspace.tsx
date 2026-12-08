@@ -155,6 +155,41 @@ export function RequestWorkspace({
       } else toast.error((res as { error: string }).error);
     });
 
+  /** Botón de validación en bloque (admin): aprueba de una vez los documentos pendientes del grupo. */
+  const approveGroup = (
+    docs: RequestDocument[],
+    label: string,
+    scope: Parameters<typeof approveAllDocumentsAction>[1],
+    size: "sm" | "md" = "sm",
+  ) => {
+    if (!reviewable || docs.length === 0) return null;
+    const pendingN = docs.filter((d) => d.status === "in_review").length;
+    if (pendingN === 0) {
+      const rejected = docs.some((d) => d.status === "rejected");
+      return (
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold ring-1 ring-inset",
+            rejected ? "bg-red-50 text-red-700 ring-red-200" : "bg-emerald-50 text-emerald-700 ring-emerald-200",
+          )}
+        >
+          {rejected ? <XCircle className="h-3.5 w-3.5" /> : <CheckCheck className="h-3.5 w-3.5" />}
+          {rejected ? "Con observaciones" : "Validado"}
+        </span>
+      );
+    }
+    return (
+      <Button
+        size={size}
+        loading={pending}
+        onClick={() => run(() => approveAllDocumentsAction(r.id, scope), `${pendingN} documento(s) aprobado(s)`)}
+        className="!bg-emerald-600 hover:!bg-emerald-700"
+      >
+        <CheckCheck className="h-4 w-4" /> {label} ({pendingN})
+      </Button>
+    );
+  };
+
   /** Filas de mercadería: cada factura / guía cargada + una fila para agregar otra. */
   const cargoRows = () => {
     let n = 0;
@@ -258,10 +293,12 @@ export function RequestWorkspace({
                 title="Personas que ingresarán"
                 hint="Se requiere al menos un conductor. Cada persona necesita DNI y SCTR vigente; el conductor además su licencia."
                 action={
-                  editable && (
+                  editable ? (
                     <Button size="sm" onClick={() => setVisitorOpen(true)}>
                       <UserPlus className="h-4 w-4" /> Agregar persona
                     </Button>
+                  ) : (
+                    approveGroup(r.documents.filter((d) => d.ownerKind === "visitor"), "Validar todos los visitantes", { ownerKind: "visitor" }, "md")
                   )
                 }
               />
@@ -285,6 +322,7 @@ export function RequestWorkspace({
                           {v.phone && <> · {v.phone}</>}
                         </p>
                       </div>
+                      {approveGroup(r.documents.filter((d) => d.visitorId === v.id), "Validar persona", { visitorId: v.id })}
                       {editable && (
                         <Button variant="ghost" size="sm" onClick={() => remove("visitor", v.id, v.fullName)} className="text-red-600 hover:!bg-red-50">
                           <Trash2 className="h-3.5 w-3.5" /> Quitar
@@ -320,10 +358,12 @@ export function RequestWorkspace({
                 title="Unidades de transporte"
                 hint="Registre el vehículo (y el acoplado si aplica). Requiere tarjeta de propiedad y SOAT vigente."
                 action={
-                  editable && (
+                  editable ? (
                     <Button size="sm" onClick={() => setVehicleOpen(true)}>
                       <Truck className="h-4 w-4" /> Agregar unidad
                     </Button>
+                  ) : (
+                    approveGroup(r.documents.filter((d) => d.ownerKind === "vehicle"), "Validar todos los vehículos", { ownerKind: "vehicle" }, "md")
                   )
                 }
               />
@@ -340,6 +380,7 @@ export function RequestWorkspace({
                           {VEHICLE_KIND_LABEL[v.vehicleKind]}
                           {driver && <> · Conductor: {driver.fullName}</>}
                         </div>
+                        {approveGroup(r.documents.filter((d) => d.vehicleId === v.id), "Validar unidad", { vehicleId: v.id })}
                         {editable && (
                           <Button variant="ghost" size="sm" onClick={() => remove("vehicle", v.id, `la placa ${v.plate}`)} className="text-red-600 hover:!bg-red-50">
                             <Trash2 className="h-3.5 w-3.5" /> Quitar
@@ -375,6 +416,7 @@ export function RequestWorkspace({
               <SectionTitle
                 title="Documentos de la mercadería"
                 hint="Factura y guía de remisión son obligatorias. Si la entrega tiene varias, cargue cada una por separado con su número."
+                action={approveGroup(r.documents.filter((d) => d.ownerKind === "cargo"), "Validar mercadería", { ownerKind: "cargo" }, "md")}
               />
               <DocTable>{cargoRows()}</DocTable>
             </div>

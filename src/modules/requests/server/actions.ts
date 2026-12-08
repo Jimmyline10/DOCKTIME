@@ -295,17 +295,33 @@ export async function reviewDocumentAction(requestId: string, docId: string, app
 }
 
 /** Aprobar en bloque todos los documentos en revisión (atajo para el administrador). */
-export async function approveAllDocumentsAction(requestId: string): Promise<Result> {
+/** Alcance de una aprobación en bloque: toda la solicitud, un grupo (visitantes, vehículos, mercadería) o un titular. */
+const approveScopeSchema = z
+  .object({
+    ownerKind: z.enum(["visitor", "vehicle", "cargo"]).optional(),
+    visitorId: z.uuid().optional(),
+    vehicleId: z.uuid().optional(),
+  })
+  .optional();
+
+/** Aprueba de una vez los documentos pendientes de revisión del alcance indicado. */
+export async function approveAllDocumentsAction(requestId: string, scope?: z.infer<typeof approveScopeSchema>): Promise<Result<{ count: number }>> {
   const user = await activeUser();
   if (!user || !isStaff(user) || !uuid.safeParse(requestId).success) return fail(toUserMessage("FORBIDDEN"));
+  const sc = approveScopeSchema.safeParse(scope);
+  if (!sc.success) return fail("Datos inválidos");
   const sb = await createSupabaseServerClient();
-  const { data } = await sb.from("request_documents").select("id").eq("request_id", requestId).eq("status", "in_review");
+  let q = sb.from("request_documents").select("id").eq("request_id", requestId).eq("status", "in_review");
+  if (sc.data?.ownerKind) q = q.eq("owner_kind", sc.data.ownerKind);
+  if (sc.data?.visitorId) q = q.eq("visitor_id", sc.data.visitorId);
+  if (sc.data?.vehicleId) q = q.eq("vehicle_id", sc.data.vehicleId);
+  const { data } = await q;
   for (const d of data ?? []) {
     const { error } = await sb.rpc("review_request_document", { p_doc_id: (d as { id: string }).id, p_approve: true, p_reason: null });
     if (error) return fail(dbError(error, "No se pudo aprobar todos los documentos."));
   }
   refresh(requestId);
-  return ok(undefined);
+  return ok({ count: data?.length ?? 0 });
 }
 
 export async function finalizeReviewAction(id: string, approve: boolean, observation?: string): Promise<Result> {
