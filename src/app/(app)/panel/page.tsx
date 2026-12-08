@@ -366,7 +366,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </>
           }
         />
-        <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
+        <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5 [&>*:last-child:nth-child(odd)]:col-span-2 xl:[&>*:last-child:nth-child(odd)]:col-span-1">
           <StatCard label="Citas de hoy" value={stats.today} icon={<CalendarCheck2 />} tone="blue" hint="Programadas para el día" href="/agenda" />
           <StatCard label="Por revisar" value={toReview.length} icon={<Hourglass />} tone="amber" hint="Solicitudes en revisión" href="/solicitudes?estado=in_review" />
           <StatCard label="Vehículos en patio" value={inYard} icon={<Truck />} tone="violet" hint="En portería o descarga" />

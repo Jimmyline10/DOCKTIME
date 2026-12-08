@@ -94,15 +94,16 @@ export function PageHeader({
 }
 
 /** Tarjetas de indicadores a color (tinte suave, borde y título del color del estado). */
-const STAT_STYLE: Record<BadgeTone, { box: string; title: string; icon: string; ring: string }> = {
-  green: { box: "border-emerald-300 bg-gradient-to-br from-emerald-50 to-white", title: "text-emerald-700", icon: "bg-emerald-500 text-white", ring: "border-emerald-200" },
-  blue: { box: "border-sky-300 bg-gradient-to-br from-sky-50 to-white", title: "text-sky-700", icon: "bg-sky-500 text-white", ring: "border-sky-200" },
-  amber: { box: "border-amber-300 bg-gradient-to-br from-amber-50 to-white", title: "text-amber-700", icon: "bg-amber-500 text-white", ring: "border-amber-200" },
-  violet: { box: "border-violet-300 bg-gradient-to-br from-violet-50 to-white", title: "text-violet-700", icon: "bg-violet-500 text-white", ring: "border-violet-200" },
-  red: { box: "border-red-300 bg-gradient-to-br from-red-50 to-white", title: "text-red-700", icon: "bg-red-500 text-white", ring: "border-red-200" },
-  slate: { box: "border-slate-300 bg-gradient-to-br from-slate-50 to-white", title: "text-slate-700", icon: "bg-slate-500 text-white", ring: "border-slate-200" },
+const STAT_STYLE: Record<BadgeTone, { box: string; glow: string }> = {
+  green: { box: "from-emerald-600 via-emerald-600 to-teal-700", glow: "shadow-emerald-600/25" },
+  blue: { box: "from-sky-600 via-sky-600 to-blue-700", glow: "shadow-sky-600/25" },
+  amber: { box: "from-amber-500 via-orange-500 to-orange-600", glow: "shadow-orange-500/25" },
+  violet: { box: "from-violet-600 via-violet-600 to-purple-700", glow: "shadow-violet-600/25" },
+  red: { box: "from-brand-600 via-brand-600 to-brand-800", glow: "shadow-brand-600/25" },
+  slate: { box: "from-slate-600 via-slate-600 to-slate-800", glow: "shadow-slate-600/25" },
 };
 
+/** Indicador tipo panel ERP: tarjeta de color sólido, número grande, ícono de fondo y pie "Ver detalle". */
 export function StatCard({
   label,
   value,
@@ -122,19 +123,44 @@ export function StatCard({
   const st = STAT_STYLE[tone];
   const body = (
     <>
-      <span className={cn("pointer-events-none absolute -bottom-8 -right-8 h-28 w-28 rounded-full border-[14px] opacity-60", st.ring)} aria-hidden />
-      <div className="relative flex items-center gap-2.5">
-        {icon && <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg shadow-sm [&_svg]:h-4 [&_svg]:w-4", st.icon)}>{icon}</span>}
-        <p className={cn("text-[13px] font-semibold leading-tight", st.title)}>{label}</p>
+      {/* Decoración */}
+      <span className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/10" aria-hidden />
+      <span className="pointer-events-none absolute -bottom-16 right-10 h-32 w-32 rounded-full bg-white/[0.07]" aria-hidden />
+      {icon && (
+        <span
+          className="pointer-events-none absolute bottom-7 right-1 text-white/10 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 [&_svg]:h-16 [&_svg]:w-16 [&_svg]:stroke-[1.5]"
+          aria-hidden
+        >
+          {icon}
+        </span>
+      )}
+
+      <div className="relative flex flex-1 items-start justify-between gap-3 px-4 pb-3 pt-4">
+        <div className="min-w-0">
+          <p className="text-[13px] font-semibold leading-snug text-white/90">{label}</p>
+          <p className="mt-1.5 text-[34px] font-extrabold leading-none tabular-nums tracking-tight drop-shadow-sm">{value}</p>
+        </div>
+        {icon && (
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 ring-1 ring-inset ring-white/30 backdrop-blur-sm [&_svg]:h-5 [&_svg]:w-5">
+            {icon}
+          </span>
+        )}
       </div>
-      <p className="relative mt-2.5 text-[28px] font-bold leading-none tabular-nums tracking-tight text-slate-900">{value}</p>
-      {hint && <p className="relative mt-1.5 text-xs text-slate-500">{hint}</p>}
+
+      <div className="relative flex items-center justify-between gap-2 border-t border-white/15 bg-black/10 px-4 py-2 text-[12px] font-medium text-white/90">
+        <span className="min-w-0 leading-snug">{hint ?? " "}</span>
+        {href && (
+          <span className="flex shrink-0 items-center gap-1 font-semibold transition-transform group-hover:translate-x-0.5">
+            Ver <span aria-hidden>→</span>
+          </span>
+        )}
+      </div>
     </>
   );
-  const cls = cn("relative block overflow-hidden rounded-xl border p-4 shadow-[var(--shadow-card)]", st.box);
+  const cls = cn("group relative flex flex-col overflow-hidden rounded-xl bg-gradient-to-br text-white shadow-lg", st.box, st.glow);
   if (href) {
     return (
-      <Link href={href} className={cn(cls, "transition hover:-translate-y-0.5 hover:shadow-md")}>
+      <Link href={href} className={cn(cls, "transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-offset-2")}>
         {body}
       </Link>
     );
