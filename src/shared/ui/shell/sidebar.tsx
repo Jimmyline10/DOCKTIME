@@ -23,7 +23,7 @@ import type { Role } from "@/modules/auth/domain/user";
 import { ROLE_LABEL } from "@/modules/auth/domain/user";
 import { cn } from "@/shared/lib/utils";
 import { Avatar } from "@/shared/ui/avatar";
-import { Logo, LogoMark } from "@/shared/ui/logo";
+import { LogoMark } from "@/shared/ui/logo";
 import { NotificationBell } from "@/modules/notifications/bell";
 import { Clock } from "./clock";
 import { breadcrumbFor, isActivePath, navFor, SECTION_LABEL, type NavIcon } from "./navigation";
@@ -46,41 +46,65 @@ interface ShellProps {
   email: string;
   avatarUrl?: string | null;
   companyName: string | null;
-  contextLabel: string;
+  /** Se conserva por compatibilidad (ya no se muestra en la barra superior). */
+  contextLabel?: string;
   signOut: () => Promise<void>;
   children: ReactNode;
 }
 
-function SidebarContent({ role, companyName, onClose }: { role: Role; companyName: string | null; onClose?: () => void }) {
+function SidebarContent({
+  role,
+  companyName,
+  collapsed = false,
+  mobile = false,
+  onClose,
+}: {
+  role: Role;
+  companyName: string | null;
+  collapsed?: boolean;
+  mobile?: boolean;
+  onClose?: () => void;
+}) {
   const pathname = usePathname();
   const items = navFor(role);
   const sections = (["operacion", "administracion", "cuenta"] as const).filter((s) => items.some((i) => i.section === s));
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center justify-between border-b border-white/15 px-4">
-        <Logo tone="dark" />
+      {/* Marca */}
+      <div className={cn("relative border-b border-slate-200", collapsed ? "px-3 py-4" : "px-4 py-5")}>
         {onClose && (
-          <button className="rounded-md p-1.5 text-white/80 hover:bg-white/10 hover:text-white" onClick={onClose} aria-label="Cerrar menú">
+          <button className="absolute right-2 top-2 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" onClick={onClose} aria-label="Cerrar menú">
             <X className="h-4 w-4" />
           </button>
         )}
+        {collapsed ? (
+          <LogoMark className="mx-auto h-11 w-11 rounded-xl" />
+        ) : (
+          <div className="flex flex-col items-center text-center">
+            <LogoMark className="h-[72px] w-[72px] rounded-2xl shadow-md shadow-brand-900/20" />
+            <p className="mt-2.5 text-[17px] font-extrabold leading-none tracking-tight text-slate-900">
+              Vega <span className="text-brand-600">Connect</span>
+            </p>
+            <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.12em] text-slate-400">Portal de proveedores</p>
+            {companyName && (
+              <p className="mt-3 w-full truncate rounded-md bg-brand-50 px-2.5 py-1.5 text-[12px] font-semibold text-brand-800 ring-1 ring-brand-100" title={companyName}>
+                {companyName}
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
-      {companyName && (
-        <div className="border-b border-white/15 px-4 py-3">
-          <p className="text-[11px] font-medium text-white/65">Empresa</p>
-          <p className="mt-0.5 truncate text-[13px] font-semibold text-white" title={companyName}>
-            {companyName}
-          </p>
-        </div>
-      )}
-
-      <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4">
+      <nav className={cn("flex-1 space-y-5 overflow-y-auto py-4", collapsed ? "px-2.5" : "px-3")}>
         {sections.map((section) => (
           <div key={section}>
-            <p className="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/60">{SECTION_LABEL[section]}</p>
-            <ul className="space-y-0.5">
+            {collapsed ? (
+              <span className="mx-auto mb-2 block h-px w-8 bg-slate-200" />
+            ) : (
+              <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">{SECTION_LABEL[section]}</p>
+            )}
+            <ul className="space-y-1">
               {items
                 .filter((i) => i.section === section)
                 .map((item) => {
@@ -90,15 +114,17 @@ function SidebarContent({ role, companyName, onClose }: { role: Role; companyNam
                     <li key={item.href + item.label}>
                       <Link
                         href={item.href}
+                        title={collapsed ? item.label : undefined}
+                        aria-label={collapsed ? item.label : undefined}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors",
-                          active ? "bg-white font-semibold text-brand-700 shadow-sm" : "text-white/85 hover:bg-white/10 hover:text-white",
+                          "flex h-10 items-center rounded-lg text-[13.5px] font-medium transition-colors",
+                          collapsed ? "justify-center" : "gap-3 px-3",
+                          active ? "bg-brand-600 font-semibold text-white shadow-sm shadow-brand-900/25" : "text-slate-600 hover:bg-brand-50 hover:text-brand-700",
                         )}
                       >
-                        
-                        <Icon className={cn("h-4 w-4 shrink-0", active ? "text-brand-600" : "text-white/70")} />
-                        {item.label}
+                        <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-white" : "text-slate-400")} />
+                        {!collapsed && <span className="truncate">{item.label}</span>}
                       </Link>
                     </li>
                   );
@@ -108,8 +134,10 @@ function SidebarContent({ role, companyName, onClose }: { role: Role; companyNam
         ))}
       </nav>
 
-      <div className="border-t border-white/15 px-4 py-3 text-[11px] text-white/60">
-        Vega Connect · v2.0
+      {/* Pie: hora de Lima (no se muestra en el teléfono) */}
+      <div className={cn("border-t border-slate-200", collapsed ? "px-2 py-3" : "p-3")}>
+        {!mobile && <Clock compact={collapsed} />}
+        {!collapsed && <p className="mt-2 text-center text-[10.5px] text-slate-400">Vega Connect · v2.0</p>}
       </div>
     </div>
   );
@@ -127,7 +155,7 @@ function GlobalSearch() {
         const term = q.trim().slice(0, 60);
         router.push(term ? `/citas?q=${encodeURIComponent(term)}` : "/citas");
       }}
-      className="relative hidden w-full max-w-sm md:block"
+      className="relative w-full max-w-md"
     >
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
       <input
@@ -221,62 +249,82 @@ function UserMenu({
   );
 }
 
-/** Estructura de la aplicación: barra lateral, barra superior y área de trabajo. */
-export function AppShell({ userId, role, fullName, email, avatarUrl, companyName, contextLabel, signOut, children }: ShellProps) {
+const COLLAPSE_KEY = "vc-sidebar-collapsed";
+
+/** Estructura de la aplicación: barra lateral (ocultable), barra superior y área de trabajo. */
+export function AppShell({ userId, role, fullName, email, avatarUrl, companyName, signOut, children }: ShellProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const crumbs = breadcrumbFor(pathname, role);
 
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (localStorage.getItem(COLLAPSE_KEY) === "1") setCollapsed(true);
+  }, []);
+
+  const toggle = () => {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      setCollapsed((c) => {
+        localStorage.setItem(COLLAPSE_KEY, c ? "0" : "1");
+        return !c;
+      });
+    } else setOpen(true);
+  };
 
   return (
     <div className="min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 bg-gradient-to-b from-brand-600 to-brand-800 lg:block">
-        <SidebarContent role={role} companyName={companyName} />
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-30 hidden border-r border-slate-200 bg-white shadow-[2px_0_12px_-6px_rgb(15_23_42/0.12)] transition-[width] duration-200 lg:block",
+          collapsed ? "w-[76px]" : "w-64",
+        )}
+      >
+        <SidebarContent role={role} companyName={companyName} collapsed={collapsed} />
       </aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 animate-fade-in bg-slate-900/50" onClick={() => setOpen(false)} />
-          <aside className="relative h-full w-64 animate-slide-in bg-gradient-to-b from-brand-600 to-brand-800">
-            <SidebarContent role={role} companyName={companyName} onClose={() => setOpen(false)} />
+          <aside className="relative h-full w-[82vw] max-w-72 animate-slide-in bg-white shadow-xl">
+            <SidebarContent role={role} companyName={companyName} mobile onClose={() => setOpen(false)} />
           </aside>
         </div>
       )}
 
-      <div className="lg:pl-60">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+      <div className={cn("transition-[padding] duration-200", collapsed ? "lg:pl-[76px]" : "lg:pl-64")}>
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-3 backdrop-blur sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
-              onClick={() => setOpen(true)}
-              className="-ml-1 rounded-md p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden"
-              aria-label="Abrir menú"
+              onClick={toggle}
+              className="rounded-md p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              aria-label="Mostrar u ocultar menú"
+              title="Mostrar u ocultar menú"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <LogoMark className="h-7 w-7 lg:hidden" />
-            <nav aria-label="Ruta" className="flex min-w-0 items-center gap-1.5 text-[13px]">
+            <LogoMark className="h-8 w-8 lg:hidden" />
+            <nav aria-label="Ruta" className="hidden min-w-0 items-center gap-1.5 text-[13px] sm:flex">
               {crumbs.map((c, i) => (
                 <span key={c + i} className="flex min-w-0 items-center gap-1.5">
                   {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300" />}
-                  <span className={cn("truncate", i === crumbs.length - 1 ? "font-medium text-slate-900" : "text-slate-500")}>{c}</span>
+                  <span className={cn("truncate", i === crumbs.length - 1 ? "font-semibold text-slate-900" : "text-slate-500")}>{c}</span>
                 </span>
               ))}
             </nav>
+            <span className="truncate text-[15px] font-bold text-slate-900 sm:hidden">
+              Vega <span className="text-brand-600">Connect</span>
+            </span>
           </div>
-          <div className="flex flex-1 justify-center px-2">
+          <div className="hidden flex-1 justify-center px-2 md:flex">
             <GlobalSearch />
           </div>
-          <div className="flex items-center gap-4">
-            <span className="hidden rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 xl:inline-block">
-              {contextLabel}
-            </span>
-            <Clock />
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <NotificationBell userId={userId} />
             <span className="hidden h-6 w-px bg-slate-200 sm:block" />
             <UserMenu fullName={fullName} email={email} avatarUrl={avatarUrl} role={role} signOut={signOut} />
           </div>
         </header>
-        <main className="px-4 py-6 sm:px-6 lg:px-8">
+        <main className="px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
           <div className="mx-auto max-w-[1600px]">{children}</div>
         </main>
       </div>

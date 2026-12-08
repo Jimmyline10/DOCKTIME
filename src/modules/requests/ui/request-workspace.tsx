@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   AlertTriangle,
+  Building2,
   CalendarCheck,
   CalendarPlus,
   Check,
@@ -30,6 +31,8 @@ import { Modal } from "@/shared/ui/modal";
 import { Alert, Badge, Card, EmptyState } from "@/shared/ui/primitives";
 import {
   CARGO_DOCS,
+  DOC_LABEL,
+  DOC_STATUS_META,
   REQUEST_STATUS_META,
   VEHICLE_DOCS,
   VEHICLE_KIND_LABEL,
@@ -56,33 +59,35 @@ import { RequestDataForm } from "./request-data-form";
 
 const STEPS = ["Datos", "Documentación", "Revisión Vega", "Cupo y QR"] as const;
 
+/** Paso actual (1..4). Borrador sin documentos = paso 1 (Datos). */
 function stepOf(s: RequestStatus): number {
-  if (s === "draft" || s === "observed") return 1;
-  if (s === "in_review") return 2;
-  if (s === "approved") return 3;
-  if (s === "scheduled") return 4;
+  if (s === "draft" || s === "observed") return 2;
+  if (s === "in_review") return 3;
+  if (s === "approved" || s === "scheduled") return 4;
   return 0;
 }
 
-export function RequestStepper({ status }: { status: RequestStatus }) {
-  const current = stepOf(status);
+export function RequestStepper({ status, step }: { status: RequestStatus; step?: number }) {
+  const current = step ?? stepOf(status);
   return (
-    <ol className="flex flex-wrap items-center gap-y-2">
+    <ol className="mx-auto flex w-full max-w-3xl items-start">
       {STEPS.map((label, i) => {
-        const done = current > i || status === "scheduled";
-        const active = current === i;
+        const done = current > i + 1 || status === "scheduled";
+        const active = current === i + 1 && status !== "scheduled";
         return (
-          <li key={label} className="flex items-center">
-            <span
-              className={cn(
-                "flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ring-2",
-                done ? "bg-brand-600 text-white ring-brand-600" : active ? "bg-white text-brand-700 ring-brand-600" : "bg-white text-slate-400 ring-slate-200",
-              )}
-            >
-              {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
-            </span>
-            <span className={cn("ml-2 text-[13px] font-medium", done || active ? "text-slate-900" : "text-slate-400")}>{label}</span>
-            {i < STEPS.length - 1 && <span className={cn("mx-3 h-0.5 w-8 rounded sm:w-14", done ? "bg-brand-600" : "bg-slate-200")} />}
+          <li key={label} className="flex flex-1 items-start last:flex-none">
+            <div className="flex w-16 flex-col items-center text-center sm:w-24">
+              <span
+                className={cn(
+                  "flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold shadow-sm sm:h-11 sm:w-11 sm:text-base",
+                  done ? "bg-brand-600 text-white" : active ? "bg-brand-800 text-white ring-4 ring-brand-200" : "bg-slate-200 text-slate-500",
+                )}
+              >
+                {done ? <Check className="h-5 w-5" /> : i + 1}
+              </span>
+              <span className={cn("mt-1.5 text-[11px] leading-tight sm:text-[13px]", active ? "font-bold text-slate-900" : done ? "font-semibold text-slate-700" : "text-slate-400")}>{label}</span>
+            </div>
+            {i < STEPS.length - 1 && <span className={cn("mt-[18px] h-1 flex-1 rounded-full sm:mt-[22px]", done ? "bg-brand-600" : "bg-slate-200")} />}
           </li>
         );
       })}
@@ -92,7 +97,7 @@ export function RequestStepper({ status }: { status: RequestStatus }) {
 
 /* ------------------------------------------------------------------ Workspace */
 
-type Tab = "datos" | "personas" | "unidades" | "carga" | "historial";
+type Tab = "datos" | "personas" | "unidades" | "carga" | "resumen";
 
 export function RequestWorkspace({ request: r, staff, categories }: { request: RequestDetail; staff: boolean; categories: string[] }) {
   const router = useRouter();
@@ -135,11 +140,11 @@ export function RequestWorkspace({ request: r, staff, categories }: { request: R
   };
 
   const TABS: { id: Tab; label: string; icon: ReactNode; badge?: ReactNode }[] = [
-    { id: "datos", label: "Datos de la entrega", icon: <ClipboardList className="h-4 w-4" /> },
-    { id: "personas", label: "Conductor y ayudantes", icon: <Users className="h-4 w-4" />, badge: tabBadge(r.visitors.length, personDocs.rej) },
-    { id: "unidades", label: "Unidades", icon: <Truck className="h-4 w-4" />, badge: tabBadge(r.vehicles.length, unitDocs.rej) },
-    { id: "carga", label: "Documentos de carga", icon: <Package className="h-4 w-4" />, badge: tabBadge(cargoDocs.total, cargoDocs.rej) },
-    { id: "historial", label: "Historial", icon: <History className="h-4 w-4" /> },
+    { id: "datos", label: "Datos", icon: <ClipboardList className="h-4 w-4" /> },
+    { id: "personas", label: "Visitantes", icon: <Users className="h-4 w-4" />, badge: tabBadge(r.visitors.length, personDocs.rej) },
+    { id: "unidades", label: "Vehículos", icon: <Truck className="h-4 w-4" />, badge: tabBadge(r.vehicles.length, unitDocs.rej) },
+    { id: "carga", label: "Otros documentos", icon: <Package className="h-4 w-4" />, badge: tabBadge(cargoDocs.total, cargoDocs.rej) },
+    { id: "resumen", label: "Resumen del proceso", icon: <History className="h-4 w-4" /> },
   ];
 
   return (
@@ -161,7 +166,7 @@ export function RequestWorkspace({ request: r, staff, categories }: { request: R
       )}
 
       <Card className="overflow-hidden">
-        <div className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50/70 px-2" role="tablist">
+        <div className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-3 py-3 sm:px-4" role="tablist">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -170,8 +175,8 @@ export function RequestWorkspace({ request: r, staff, categories }: { request: R
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
               className={cn(
-                "-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-3 text-[13px] font-medium transition-colors",
-                tab === t.id ? "border-brand-600 text-brand-700" : "border-transparent text-slate-500 hover:text-slate-800",
+                "flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition",
+                tab === t.id ? "bg-brand-600 text-white shadow-sm" : "bg-white text-brand-700 ring-1 ring-brand-300 hover:bg-brand-50",
               )}
             >
               {t.icon}
@@ -181,7 +186,10 @@ export function RequestWorkspace({ request: r, staff, categories }: { request: R
           ))}
         </div>
 
-        <div className="p-5">
+        <div className="p-3 sm:p-5">
+          {tab !== "datos" && tab !== "resumen" && (
+            <p className="mb-3 text-[15px] font-bold text-brand-700">{editable ? "Cargar la siguiente información" : reviewable ? "Revisar la siguiente información" : "Información registrada"}</p>
+          )}
           {tab === "datos" && (
             <RequestDataForm
               categories={categories}
@@ -240,10 +248,11 @@ export function RequestWorkspace({ request: r, staff, categories }: { request: R
                         </Button>
                       )}
                     </div>
-                    <div className="space-y-2 p-3">
-                      {VISITOR_DOCS(v.visitorType).map((d) => (
+                    <DocTable>
+                      {VISITOR_DOCS(v.visitorType).map((d, i) => (
                         <DocSlot
                           key={d.kind}
+                          index={i + 1}
                           requestId={r.id}
                           companyId={r.companyId}
                           ownerKind="visitor"
@@ -255,7 +264,7 @@ export function RequestWorkspace({ request: r, staff, categories }: { request: R
                           reviewable={reviewable}
                         />
                       ))}
-                    </div>
+                    </DocTable>
                   </div>
                 ))
               )}
@@ -294,10 +303,11 @@ export function RequestWorkspace({ request: r, staff, categories }: { request: R
                           </Button>
                         )}
                       </div>
-                      <div className="space-y-2 p-3">
-                        {VEHICLE_DOCS(v.vehicleKind).map((d) => (
+                      <DocTable>
+                        {VEHICLE_DOCS(v.vehicleKind).map((d, i) => (
                           <DocSlot
                             key={d.kind}
+                            index={i + 1}
                             requestId={r.id}
                             companyId={r.companyId}
                             ownerKind="vehicle"
@@ -309,7 +319,7 @@ export function RequestWorkspace({ request: r, staff, categories }: { request: R
                             reviewable={reviewable}
                           />
                         ))}
-                      </div>
+                      </DocTable>
                     </div>
                   );
                 })
@@ -320,9 +330,11 @@ export function RequestWorkspace({ request: r, staff, categories }: { request: R
           {tab === "carga" && (
             <div className="space-y-3">
               <SectionTitle title="Documentos de la mercadería" hint="Orden de compra y guía de remisión son obligatorias. Ingrese el número al cargar cada documento." />
-              {CARGO_DOCS.map((d) => (
+              <DocTable>
+              {CARGO_DOCS.map((d, i) => (
                 <DocSlot
                   key={d.kind}
+                  index={i + 1}
                   requestId={r.id}
                   companyId={r.companyId}
                   ownerKind="cargo"
@@ -334,10 +346,11 @@ export function RequestWorkspace({ request: r, staff, categories }: { request: R
                   reviewable={reviewable}
                 />
               ))}
+              </DocTable>
             </div>
           )}
 
-          {tab === "historial" && <Timeline r={r} />}
+          {tab === "resumen" && <Summary r={r} />}
         </div>
       </Card>
 
@@ -466,11 +479,16 @@ function StatusPanel({ r, staff }: { r: RequestDetail; staff: boolean }) {
   const meta = REQUEST_STATUS_META[r.status];
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-5 py-4">
+      <div className="border-b border-brand-100 bg-gradient-to-b from-brand-50 to-white px-3 pb-5 pt-4 sm:px-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex max-w-full items-center gap-2 truncate rounded-full bg-brand-600 px-3.5 py-1.5 text-[12.5px] font-bold uppercase text-white shadow-sm">
+            <Building2 className="h-4 w-4 shrink-0" /> <span className="truncate">{r.companyName}</span>
+          </span>
+          <Badge tone={meta.tone} className="!text-[13px]">
+            {meta.label}
+          </Badge>
+        </div>
         <RequestStepper status={r.status} />
-        <Badge tone={meta.tone} className="!text-[13px]">
-          {meta.label}
-        </Badge>
       </div>
       <div className="px-5 py-4">
         {r.status === "observed" && r.observation && (
@@ -514,6 +532,96 @@ function StatusPanel({ r, staff }: { r: RequestDetail; staff: boolean }) {
         )}
       </div>
     </Card>
+  );
+}
+
+/** Encabezado y contenedor de la tabla de documentos (estilo planilla). */
+function DocTable({ children }: { children: ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-lg border border-slate-200">
+      <div className="hidden grid-cols-[36px_minmax(0,2.4fr)_80px_130px_120px_80px_auto] gap-3 border-b border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-slate-500 md:grid">
+        <span>N°</span>
+        <span>Tipo de documento</span>
+        <span className="text-center">Cargado</span>
+        <span>Fecha y hora</span>
+        <span>Estado</span>
+        <span className="text-center">¿Requerido?</span>
+        <span className="w-[104px] text-right">Acciones</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const DOC_OWNER_LABEL = { visitor: "Visitante", vehicle: "Vehículo", cargo: "Carga" } as const;
+
+/** Resumen del proceso documental: avance, detalle por documento e historial. */
+function Summary({ r }: { r: RequestDetail }) {
+  const total = r.documents.length;
+  const approved = r.documents.filter((d) => d.status === "approved").length;
+  const rejected = r.documents.filter((d) => d.status === "rejected").length;
+  const inReview = total - approved - rejected;
+  const pct = total ? Math.round((approved / total) * 100) : 0;
+  const ownerName = (d: RequestDocument) =>
+    d.visitorId ? (r.visitors.find((v) => v.id === d.visitorId)?.fullName ?? "—") : d.vehicleId ? (r.vehicles.find((v) => v.id === d.vehicleId)?.plate ?? "—") : "Mercadería";
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {[
+          ["Documentos", total, "text-slate-900"],
+          ["Aprobados", approved, "text-emerald-700"],
+          ["En revisión", inReview, "text-amber-700"],
+          ["Rechazados", rejected, "text-red-700"],
+        ].map(([l, n, c]) => (
+          <div key={l as string} className="rounded-lg border border-slate-200 bg-slate-50/60 px-4 py-3">
+            <p className="text-xs font-medium text-slate-500">{l}</p>
+            <p className={cn("text-2xl font-bold tabular-nums", c as string)}>{n}</p>
+          </div>
+        ))}
+      </div>
+      <div>
+        <div className="mb-1.5 flex justify-between text-xs font-semibold text-slate-600">
+          <span>Avance de la validación</span>
+          <span>{pct}%</span>
+        </div>
+        <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+          <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
+        </div>
+      </div>
+      {total > 0 && (
+        <div className="overflow-x-auto rounded-lg border border-slate-200">
+          <table className="w-full min-w-[560px] text-[13px]">
+            <thead className="bg-slate-50 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="px-3 py-2">Titular</th>
+                <th className="px-3 py-2">Documento</th>
+                <th className="px-3 py-2">Fecha y hora</th>
+                <th className="px-3 py-2">Estado</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {r.documents.map((d) => (
+                <tr key={d.id}>
+                  <td className="px-3 py-2">
+                    <span className="text-[11px] font-semibold uppercase text-slate-400">{DOC_OWNER_LABEL[d.ownerKind]}</span>
+                    <p className="font-medium text-slate-800">{ownerName(d)}</p>
+                  </td>
+                  <td className="px-3 py-2 text-slate-700">{DOC_LABEL[d.docKind]}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-500">{formatDateTime(d.uploadedAt)}</td>
+                  <td className="px-3 py-2">
+                    <Badge tone={DOC_STATUS_META[d.status].tone}>{DOC_STATUS_META[d.status].label}</Badge>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div>
+        <p className="mb-3 text-sm font-bold text-slate-900">Historial</p>
+        <Timeline r={r} />
+      </div>
+    </div>
   );
 }
 

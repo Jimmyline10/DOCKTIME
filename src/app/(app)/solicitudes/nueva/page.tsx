@@ -23,8 +23,8 @@ export default async function NewRequestPage() {
         <ArrowLeft className="h-4 w-4" /> Mis solicitudes
       </Link>
       <PageHeader title="Nueva solicitud de ingreso" description={`${user.company?.businessName ?? ""} · Paso 1: datos de la entrega`} />
-      <Card className="mb-4 px-5 py-4">
-        <RequestStepper status="draft" />
+      <Card className="mb-4 bg-gradient-to-b from-brand-50 to-white px-3 py-5 sm:px-5">
+        <RequestStepper status="draft" step={1} />
       </Card>
       <Card>
         <CardHeader title="Datos de la entrega" subtitle="Luego registrará al conductor, la unidad y adjuntará los documentos." />

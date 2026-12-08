@@ -3,7 +3,8 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Check, Eye, FileUp, Loader2, Trash2, X } from "lucide-react";
+import { Ban, Check, CircleCheck, Eye, FileUp, Loader2, Trash2, Upload, X } from "lucide-react";
+import { formatDateTime } from "@/shared/lib/dates";
 import { getSupabaseBrowserClient } from "@/shared/lib/supabase/browser";
 import { cn, formatBytes } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -22,6 +23,8 @@ export interface DocSlotProps {
   ownerKind: OwnerKind;
   visitorId?: string;
   vehicleId?: string;
+  /** N° de fila en la tabla de documentos. */
+  index: number;
   kind: DocKind;
   required: boolean;
   numbered?: boolean;
@@ -140,18 +143,22 @@ export function DocSlot(p: DocSlotProps) {
   }
 
   const status = doc ? DOC_STATUS_META[doc.status] : null;
+  const iconBtn = "flex h-8 w-8 items-center justify-center rounded-md transition disabled:opacity-40";
 
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-3 rounded-md border px-3 py-2.5",
-        doc?.status === "rejected" ? "border-red-200 bg-red-50/50" : doc?.status === "approved" ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-white",
+        "grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-slate-100 px-3 py-3 last:border-b-0",
+        "md:grid-cols-[36px_minmax(0,2.4fr)_80px_130px_120px_80px_auto]",
+        doc?.status === "rejected" ? "bg-red-50/60" : doc?.status === "approved" ? "bg-emerald-50/30" : "bg-white",
       )}
     >
-      <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-medium text-slate-800">
+      <span className="text-[13px] font-semibold tabular-nums text-slate-400">{p.index}</span>
+
+      <div className="min-w-0">
+        <p className="text-[13px] font-semibold uppercase text-slate-800">
           {DOC_LABEL[p.kind]}
-          {p.required ? <span className="ml-0.5 text-red-500">*</span> : <span className="ml-1.5 text-xs font-normal text-slate-400">(opcional)</span>}
+          {p.required && <span className="ml-0.5 text-red-500">*</span>}
         </p>
         {doc ? (
           <p className="truncate text-xs text-slate-500" title={doc.fileName}>
@@ -159,19 +166,26 @@ export function DocSlot(p: DocSlotProps) {
             {doc.fileName} · {formatBytes(doc.fileSize)}
           </p>
         ) : (
-          <p className="text-xs text-slate-400">Sin archivo · PDF, JPG o PNG hasta 10 MB</p>
+          <p className="text-xs text-slate-400">PDF, JPG o PNG · máx. 10 MB</p>
         )}
-        {doc?.status === "rejected" && doc.rejectReason && <p className="mt-0.5 text-xs font-medium text-red-700">Motivo: {doc.rejectReason}</p>}
+        {doc?.status === "rejected" && doc.rejectReason && <p className="mt-0.5 text-xs font-semibold text-red-700">Motivo: {doc.rejectReason}</p>}
+        {/* En el teléfono: estado y fecha debajo del nombre */}
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 md:hidden">
+          {status ? <Badge tone={status.tone}>{status.label}</Badge> : <Badge tone={p.required ? "amber" : "slate"}>{p.required ? "Pendiente" : "Opcional"}</Badge>}
+          {doc && <span className="text-[11px] text-slate-400">{formatDateTime(doc.uploadedAt)}</span>}
+        </div>
       </div>
 
-      {status && <Badge tone={status.tone}>{status.label}</Badge>}
+      <span className="hidden justify-center md:flex" title={doc ? "Documento cargado" : "Sin documento"}>
+        {doc ? <CircleCheck className="h-5 w-5 text-emerald-600" /> : <Ban className="h-5 w-5 text-slate-300" />}
+      </span>
+      <span className="hidden text-xs tabular-nums text-slate-500 md:block">{doc ? formatDateTime(doc.uploadedAt) : "—"}</span>
+      <span className="hidden md:block">
+        {status ? <Badge tone={status.tone}>{status.label}</Badge> : <Badge tone={p.required ? "amber" : "slate"}>{p.required ? "Pendiente" : "Opcional"}</Badge>}
+      </span>
+      <span className={cn("hidden text-center text-[13px] font-medium md:block", p.required ? "text-slate-900" : "text-slate-400")}>{p.required ? "Sí" : "No"}</span>
 
-      <div className="flex items-center gap-1.5">
-        {doc && (
-          <Button type="button" variant="outline" size="sm" onClick={open} disabled={pending} aria-label="Ver documento">
-            {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />} Ver
-          </Button>
-        )}
+      <div className="flex items-center justify-end gap-0.5">
         {canReplace && (
           <>
             <input
@@ -181,25 +195,48 @@ export function DocSlot(p: DocSlotProps) {
               className="hidden"
               onChange={(e) => onPick(e.target.files?.[0])}
             />
-            <Button type="button" variant={doc ? "outline" : "primary"} size="sm" onClick={() => input.current?.click()}>
-              <FileUp className="h-3.5 w-3.5" /> {doc ? "Reemplazar" : "Cargar"}
-            </Button>
+            <button
+              type="button"
+              onClick={() => input.current?.click()}
+              className={cn(iconBtn, doc ? "text-slate-500 hover:bg-slate-100 hover:text-brand-700" : "bg-brand-600 text-white shadow-sm hover:bg-brand-700")}
+              title={doc ? "Reemplazar archivo" : "Cargar archivo"}
+              aria-label={doc ? "Reemplazar archivo" : "Cargar archivo"}
+            >
+              <Upload className="h-4 w-4" />
+            </button>
           </>
         )}
-        {doc && canReplace && (
-          <Button type="button" variant="ghost" size="sm" onClick={remove} disabled={pending} aria-label="Eliminar documento" className="!px-2 text-red-600 hover:!bg-red-50">
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
+        <button
+          type="button"
+          onClick={open}
+          disabled={!doc || pending}
+          className={cn(iconBtn, "text-brand-600 hover:bg-brand-50")}
+          title="Ver documento"
+          aria-label="Ver documento"
+        >
+          {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
+        </button>
+        {(p.editable || !p.reviewable) && (
+          <button
+            type="button"
+            onClick={remove}
+            disabled={!doc || !canReplace || pending}
+            className={cn(iconBtn, "text-slate-400 hover:bg-red-50 hover:text-red-600")}
+            title="Eliminar documento"
+            aria-label="Eliminar documento"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
         )}
         {doc && p.reviewable && doc.status !== "approved" && (
-          <Button type="button" size="sm" onClick={() => review(true)} disabled={pending} className="!bg-emerald-600 hover:!bg-emerald-700">
-            <Check className="h-3.5 w-3.5" /> Aprobar
-          </Button>
+          <button type="button" onClick={() => review(true)} disabled={pending} className={cn(iconBtn, "text-emerald-600 hover:bg-emerald-50")} title="Aprobar" aria-label="Aprobar documento">
+            <Check className="h-4 w-4" />
+          </button>
         )}
         {doc && p.reviewable && doc.status !== "rejected" && (
-          <Button type="button" variant="outline" size="sm" onClick={() => setReject(true)} disabled={pending} className="text-red-700">
-            <X className="h-3.5 w-3.5" /> Rechazar
-          </Button>
+          <button type="button" onClick={() => setReject(true)} disabled={pending} className={cn(iconBtn, "text-red-600 hover:bg-red-50")} title="Rechazar" aria-label="Rechazar documento">
+            <X className="h-4 w-4" />
+          </button>
         )}
       </div>
 
