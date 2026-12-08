@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarPlus, Filter, Search, X } from "lucide-react";
+import { CalendarPlus, FileSpreadsheet, Filter, Search, X } from "lucide-react";
 import { isStaff } from "@/modules/auth/domain/user";
 import { APPOINTMENT_STATUSES, STATUS_META, type AppointmentStatus } from "@/modules/appointments/domain/appointment";
 import { AppointmentsTable } from "@/modules/appointments/presentation/components/appointments-table";
@@ -10,6 +10,7 @@ import { requireActiveUser } from "@/shared/server/session";
 import { Button } from "@/shared/ui/button";
 import { Input, Label, Select } from "@/shared/ui/form";
 import { Card, PageHeader } from "@/shared/ui/primitives";
+import { ScanQrButton } from "@/shared/ui/qr-scanner";
 
 export const metadata: Metadata = { title: "Citas" };
 
@@ -38,9 +39,9 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
         title={staff ? "Registro de citas" : "Mis citas"}
         description={staff ? "Consulte y gestione todas las citas de recepción." : "Historial y estado de las citas de su empresa."}
         actions={
-          <Link href="/agenda">
+          <Link href={staff ? "/agenda" : "/solicitudes/nueva"}>
             <Button>
-              <CalendarPlus className="h-4 w-4" /> Nueva cita
+              <CalendarPlus className="h-4 w-4" /> {staff ? "Nueva cita" : "Nueva solicitud"}
             </Button>
           </Link>
         }
@@ -99,10 +100,20 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
             )}
           </div>
         </form>
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-2.5 text-[13px] text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-2.5 text-[13px] text-slate-500">
           <span>
             <span className="font-medium text-slate-900">{items.length}</span> cita(s) encontradas
           </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <ScanQrButton size="sm" />
+            <a
+              href={`/api/exportar/citas?${new URLSearchParams({ desde: from, hasta: to, ...(status ? { estado: status } : {}), ...(sp.q ? { q: sp.q } : {}) })}`}
+              download
+              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-emerald-600 px-3 text-[13px] font-semibold text-white shadow-sm hover:bg-emerald-700"
+            >
+              <FileSpreadsheet className="h-4 w-4" /> Exportar
+            </a>
+          </div>
         </div>
         <AppointmentsTable items={items} showCompany={staff} />
       </Card>

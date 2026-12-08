@@ -8,6 +8,8 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardList,
+  Download,
+  House,
   FileCheck2,
   LayoutDashboard,
   LogOut,
@@ -29,6 +31,8 @@ import { Clock } from "./clock";
 import { breadcrumbFor, isActivePath, navFor, SECTION_LABEL, type NavIcon } from "./navigation";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
+  home: House,
+  download: Download,
   dashboard: LayoutDashboard,
   requests: FileCheck2,
   calendar: CalendarDays,
@@ -171,7 +175,7 @@ function GlobalSearch() {
   );
 }
 
-function UserMenu({
+export function UserMenu({
   fullName,
   email,
   avatarUrl,

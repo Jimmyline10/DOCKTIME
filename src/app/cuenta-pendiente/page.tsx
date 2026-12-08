@@ -9,7 +9,7 @@ import { Logo } from "@/shared/ui/logo";
 export default async function PendingAccountPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  if (canOperate(user)) redirect("/panel");
+  if (canOperate(user)) redirect("/inicio");
 
   const suspended = user.status === "suspended" || user.company?.status === "suspended";
   const Icon = suspended ? ShieldAlert : Clock;

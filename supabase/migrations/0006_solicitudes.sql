@@ -182,10 +182,10 @@ declare
 begin
   if not public.can_view_request(p_id) then raise exception 'FORBIDDEN'; end if;
   if not exists (select 1 from request_visitors where request_id = p_id and visitor_type = 'driver') then
-    v_missing := v_missing || 'Registre al menos un conductor';
+    v_missing := v_missing || 'Registre al menos un conductor'::text;
   end if;
   if not exists (select 1 from request_vehicles where request_id = p_id and vehicle_kind = 'vehiculo') then
-    v_missing := v_missing || 'Registre al menos un vehículo';
+    v_missing := v_missing || 'Registre al menos un vehículo'::text;
   end if;
 
   for r in select * from request_visitors where request_id = p_id loop

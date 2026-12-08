@@ -19,7 +19,7 @@ export async function signInAction(_: FormState, fd: FormData): Promise<FormStat
   const res = await auth.signIn(Object.fromEntries(fd));
   if (!res.ok) return { ...res, values: values(fd) };
   const next = String(fd.get("next") ?? "");
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/panel");
+  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/inicio");
 }
 
 export async function registerAction(_: FormState, fd: FormData): Promise<FormState> {

@@ -226,6 +226,7 @@ export const getRequest = cache(async (id: string): Promise<RequestDetail | null
       createdAt: e.created_at as string,
       actorName: (e.actor as { full_name: string } | null)?.full_name ?? null,
     })),
-    missing: (missing.data as string[] | null) ?? [],
+    // Si la verificación falla, no se permite enviar (se muestra un aviso en lugar de una lista vacía).
+    missing: missing.error ? ["No se pudo verificar los requisitos. Actualice la página e intente nuevamente."] : ((missing.data as string[] | null) ?? []),
   };
 });

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -9,31 +8,34 @@ import {
   CheckCircle2,
   ClipboardList,
   FileCheck2,
+  FileSpreadsheet,
+  FilterX,
+  Search,
   FilePlus2,
   Hourglass,
   PackageOpen,
   QrCode,
   TriangleAlert,
   Truck,
-  UserCog,
   UserX,
   type LucideIcon,
 } from "lucide-react";
 import { isStaff } from "@/modules/auth/domain/user";
-import { APPOINTMENT_STATUSES, STATUS_META, type Appointment } from "@/modules/appointments/domain/appointment";
+import { APPOINTMENT_STATUSES, STATUS_META, type Appointment, type AppointmentStatus } from "@/modules/appointments/domain/appointment";
 import { computeStats, type AppointmentStats } from "@/modules/appointments/domain/stats";
 import { occupancyRate } from "@/modules/appointments/domain/availability";
 import { StatusBadge } from "@/modules/appointments/presentation/components/status-badge";
-import { REQUEST_STATUS_META, type RequestStatus } from "@/modules/requests/domain/catalog";
+import { REQUEST_STATUSES, REQUEST_STATUS_META, type RequestStatus } from "@/modules/requests/domain/catalog";
 import { listRequests, type RequestSummary } from "@/modules/requests/server/queries";
 import { addDays, formatDateTime, formatLongDate, formatShortDate, formatTime, startOfWeek, todayISO } from "@/shared/lib/dates";
 import { capitalize, cn } from "@/shared/lib/utils";
 import { getContainer } from "@/shared/server/container";
 import { requireActiveUser } from "@/shared/server/session";
 import { Button } from "@/shared/ui/button";
+import { Input, Select } from "@/shared/ui/form";
 import { MiniCalendar } from "@/shared/ui/mini-calendar";
+import { ScanQrButton } from "@/shared/ui/qr-scanner";
 import { Badge, Card, CardHeader, DOTS, EmptyState, PageHeader, StatCard, Table, Td, Th } from "@/shared/ui/primitives";
-import loginBg from "../../../../public/images/login-bg.png";
 
 export const metadata: Metadata = { title: "Panel principal" };
 
@@ -143,31 +145,7 @@ function marksOf(items: Appointment[]) {
 }
 const safeRequests = () => listRequests().catch(() => [] as RequestSummary[]);
 
-/* ------------------------------------------------------------------ módulos y pasos (proveedor) */
-
-const MODULE_TONE = {
-  red: "bg-brand-600 text-white shadow-brand-600/30",
-  amber: "bg-amber-500 text-white shadow-amber-500/30",
-  sky: "bg-sky-500 text-white shadow-sky-500/30",
-  green: "bg-emerald-500 text-white shadow-emerald-500/30",
-  violet: "bg-violet-500 text-white shadow-violet-500/30",
-} as const;
-
-function ModuleCard({ href, icon: Icon, title, text, tone, badge }: { href: string; icon: LucideIcon; title: string; text: string; tone: keyof typeof MODULE_TONE; badge?: number }) {
-  return (
-    <Link
-      href={href}
-      className="group relative flex flex-col items-center rounded-2xl border border-slate-200 bg-white px-3 py-5 text-center shadow-[var(--shadow-card)] transition hover:-translate-y-1 hover:border-brand-300 hover:shadow-lg"
-    >
-      {!!badge && <span className="absolute right-2.5 top-2.5 rounded-full bg-brand-600 px-1.5 text-[11px] font-bold text-white">{badge}</span>}
-      <span className={cn("flex h-12 w-12 items-center justify-center rounded-2xl shadow-lg transition group-hover:scale-110", MODULE_TONE[tone])}>
-        <Icon className="h-6 w-6" />
-      </span>
-      <span className="mt-3 text-[13.5px] font-bold text-slate-900">{title}</span>
-      <span className="mt-0.5 hidden text-xs text-slate-500 sm:block">{text}</span>
-    </Link>
-  );
-}
+/* ------------------------------------------------------------------ pasos del proceso (proveedor) */
 
 const STEPS: { title: string; text: string; status: RequestStatus[]; icon: LucideIcon }[] = [
   { title: "Registre su solicitud", text: "Datos de la entrega y orden de compra", status: ["draft"], icon: FilePlus2 },
@@ -268,7 +246,62 @@ function RequestsTable({ items }: { items: RequestSummary[] }) {
   );
 }
 
-type SP = { mes?: string; vista?: string };
+/** Tabla de citas del proveedor (estilo portal de citas). */
+function SupplierAppointmentsTable({ items }: { items: Appointment[] }) {
+  if (!items.length) return <EmptyState icon={<CalendarDays className="h-5 w-5" />} title="Sin citas" description="No hay citas que coincidan con la búsqueda." />;
+  return (
+    <Table>
+      <thead>
+        <tr>
+          <Th>N° cita</Th>
+          <Th>Fecha</Th>
+          <Th>Hora inicio</Th>
+          <Th>Hora fin</Th>
+          <Th>Estado</Th>
+          <Th>Visitante principal</Th>
+          <Th>Andén</Th>
+          <Th>Categoría</Th>
+          <Th>Placa</Th>
+          <Th className="text-center">Documentación</Th>
+          <Th className="text-center">QR</Th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((a) => (
+          <tr key={a.id} className="hover:bg-slate-50">
+            <Td>
+              <Link href={`/citas/${a.id}`} className="whitespace-nowrap font-mono text-xs font-semibold text-brand-600 hover:underline">
+                {a.code}
+              </Link>
+            </Td>
+            <Td className="whitespace-nowrap tabular-nums">{formatShortDate(a.slotDate)}</Td>
+            <Td className="tabular-nums">{formatTime(a.startTime)}</Td>
+            <Td className="tabular-nums">{formatTime(a.endTime)}</Td>
+            <Td>
+              <StatusBadge status={a.status} />
+            </Td>
+            <Td className="max-w-[200px] truncate">{a.driverName}</Td>
+            <Td className="whitespace-nowrap">{a.dockName}</Td>
+            <Td>{a.category ?? "—"}</Td>
+            <Td>
+              <Plate value={a.vehiclePlate} />
+            </Td>
+            <Td className="text-center">
+              <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-600" />
+            </Td>
+            <Td className="text-center">
+              <Link href={`/citas/${a.id}`} className="inline-flex rounded-md p-1 text-brand-600 hover:bg-brand-50" aria-label={`QR de la cita ${a.code}`}>
+                <QrCode className="h-4 w-4" />
+              </Link>
+            </Td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+type SP = { mes?: string; vista?: string; q?: string; estado?: string };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<SP> }) {
   const user = await requireActiveUser();
@@ -343,6 +376,36 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <StatCard label="No se presentaron" value={stats.byStatus.no_show} icon={<UserX />} tone="red" hint="Semana en curso" />
         </div>
 
+        {/* Búsqueda rápida de citas (portería / recepción) */}
+        <Card className="mb-5">
+          <form method="get" action="/citas" className="flex flex-wrap items-center gap-2 px-4 py-3">
+            <p className="mr-2 text-sm font-bold text-slate-900">Buscar cita</p>
+            <div className="w-full sm:w-64">
+              <Input name="q" maxLength={40} placeholder="N° de cita, placa o conductor" icon={<Search className="h-4 w-4" />} />
+            </div>
+            <div className="w-[calc(50%-4px)] sm:w-44">
+              <Select name="estado" defaultValue="">
+                <option value="">Estados</option>
+                {APPOINTMENT_STATUSES.map((st) => (
+                  <option key={st} value={st}>
+                    {STATUS_META[st].label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <Button type="submit" className="w-[calc(50%-4px)] sm:w-auto">
+              <Search className="h-4 w-4" /> Buscar
+            </Button>
+            <ScanQrButton />
+            <Link href="/citas" className="inline-flex h-9 items-center gap-1.5 rounded-md bg-red-50 px-3 text-[13px] font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-100">
+              <FilterX className="h-4 w-4" /> Limpiar
+            </Link>
+            <a href="/api/exportar/citas" download className="inline-flex h-9 items-center gap-2 rounded-md bg-emerald-600 px-3.5 text-[13px] font-semibold text-white shadow-sm hover:bg-emerald-700 sm:ml-auto">
+              <FileSpreadsheet className="h-4 w-4" /> Exportar
+            </a>
+          </form>
+        </Card>
+
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0 space-y-5">
             <Card className="overflow-hidden">
@@ -406,62 +469,65 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     );
   }
 
-  /* ------------------------------------------------------------------ Proveedor */
+  /* ------------------------------------------------------------------ Proveedor · Portal de citas */
   const vista = sp.vista === "solicitudes" || sp.vista === "borradores" ? sp.vista : "citas";
-  const firstName = capitalize(user.fullName.split(" ")[0].toLowerCase());
+  const q = (sp.q ?? "").replace(/[^\p{L}\p{N} .\-]/gu, "").slice(0, 40);
+  const isReq = vista !== "citas";
+  const apptStatus = !isReq && APPOINTMENT_STATUSES.includes(sp.estado as AppointmentStatus) ? (sp.estado as AppointmentStatus) : undefined;
+  const reqStatus = isReq && REQUEST_STATUSES.includes(sp.estado as RequestStatus) ? (sp.estado as RequestStatus) : undefined;
+  const filtered = Boolean(q || sp.estado);
+
+  const [tableAppts, tableReqs] = await Promise.all([
+    !isReq ? (filtered ? appointments.list({ from, to, status: apptStatus, search: q || undefined, limit: 500 }) : Promise.resolve(items)) : Promise.resolve([]),
+    isReq ? (filtered ? listRequests({ status: reqStatus, q }).catch(() => []) : Promise.resolve(requests)) : Promise.resolve([]),
+  ]);
+  const reqRows = vista === "borradores" ? tableReqs.filter((r) => r.status === "draft") : tableReqs.filter((r) => r.status !== "draft");
+  const apptRows = [...tableAppts].sort((x, y) => y.slotDate.localeCompare(x.slotDate) || y.startTime.localeCompare(x.startTime));
+  const exportHref = `/api/exportar/${isReq ? "solicitudes" : "citas"}?${new URLSearchParams({ ...(q ? { q } : {}), ...(sp.estado ? { estado: sp.estado } : {}) })}`;
   const tabs = [
     { id: "citas", label: "Mis citas generadas" },
     { id: "solicitudes", label: "Solicitudes de cita" },
-    { id: "borradores", label: "Borradores" },
+    { id: "borradores", label: "Borrador de solicitudes" },
   ];
+  const upcomingFrom = stats.upcoming[0]?.slotDate;
+  const upcomingTo = stats.upcoming[stats.upcoming.length - 1]?.slotDate;
 
   return (
     <>
-      {/* Banner */}
-      <section className="relative -mx-3 -mt-5 mb-6 h-36 overflow-hidden sm:-mx-6 sm:-mt-6 sm:h-44 lg:-mx-8">
-        <Image src={loginBg} alt="" fill priority placeholder="blur" sizes="100vw" className="object-cover object-[center_60%]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-1.5 bg-brand-600" />
-        <div className="relative flex h-full items-center px-5 sm:px-10">
-          <p className="max-w-md rounded-lg bg-brand-600/95 px-4 py-2.5 text-lg font-extrabold leading-tight text-white shadow-lg sm:text-2xl">
-            Trazabilidad de sus entregas en tiempo real
-          </p>
-        </div>
-      </section>
-
-      {/* Bienvenida y módulos */}
-      <div className="mb-6 text-center">
-        <h1 className="text-[22px] font-extrabold tracking-tight text-slate-900 sm:text-[26px]">¡Le damos la bienvenida!</h1>
-        <p className="mt-1 text-[15px] text-slate-700">Hola {firstName} 👋</p>
-        <p className="mt-0.5 text-[13px] font-medium text-brand-600">Seleccione el módulo con el que desea iniciar</p>
-      </div>
-      <div className="mx-auto mb-7 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-        <ModuleCard href="/solicitudes/nueva" icon={FilePlus2} title="Nueva solicitud" text="Programe una entrega" tone="red" />
-        <ModuleCard href="/solicitudes" icon={FileCheck2} title="Mis solicitudes" text="Documentos y estado" tone="amber" badge={count("observed") + count("approved")} />
-        <ModuleCard href="/agenda" icon={CalendarDays} title="Agenda de cupos" text="Elija fecha y hora" tone="sky" />
-        <ModuleCard href="/citas" icon={ClipboardList} title="Mis citas" text="Códigos QR" tone="green" />
-        <ModuleCard href="/perfil" icon={UserCog} title="Mi perfil" text="Datos de la empresa" tone="violet" />
-      </div>
-
-      {/* Pasos del proceso */}
-      <Card className="mb-6 p-4 sm:p-5">
-        <p className="mb-3 text-sm font-bold text-slate-900">¿En qué paso están sus solicitudes?</p>
-        <ProcessSteps requests={requests} />
-      </Card>
+      <PageHeader
+        eyebrow={<span className="font-semibold text-brand-600">Portal de citas</span>}
+        title="Citas"
+        description={capitalize(formatLongDate(today))}
+        actions={
+          <Link href="/solicitudes/nueva">
+            <Button size="lg">
+              <FilePlus2 className="h-4 w-4" /> Nueva solicitud
+            </Button>
+          </Link>
+        }
+      />
 
       {/* Indicadores */}
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Aprobadas" value={count("approved")} icon={<CheckCircle2 />} tone="green" hint="Listas para elegir cupo" href="/solicitudes?estado=approved" />
         <StatCard label="Citas programadas" value={stats.upcoming.length} icon={<CalendarCheck2 />} tone="blue" hint="Próximas o en curso" href="/citas" />
         <StatCard label="En revisión" value={count("in_review")} icon={<Hourglass />} tone="amber" hint="Validación de Vega" href="/solicitudes?estado=in_review" />
         <StatCard label="Observadas" value={count("observed")} icon={<TriangleAlert />} tone="red" hint="Requieren corrección" href="/solicitudes?estado=observed" />
       </div>
 
+      {/* Pasos del proceso */}
+      <Card className="mb-5 p-4 sm:p-5">
+        <p className="mb-3 text-sm font-bold text-slate-900">¿En qué paso están sus solicitudes?</p>
+        <ProcessSteps requests={requests} />
+      </Card>
+
       {/* Mis citas + calendario */}
-      <div className="mb-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mb-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="min-w-0 p-4 sm:p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm font-bold text-slate-900">Mis próximas citas</p>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <p className="text-sm font-bold text-slate-900">
+              Mis citas{upcomingFrom && <span className="font-medium text-slate-500"> · {formatShortDate(upcomingFrom)} – {formatShortDate(upcomingTo!)}</span>}
+            </p>
             <CardLink href="/citas">Ver todas</CardLink>
           </div>
           <AppointmentTiles items={stats.upcoming.slice(0, 12)} />
@@ -472,37 +538,62 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
       </div>
 
-      {/* Listados */}
+      {/* Listados con filtros */}
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-4 pt-4">
           {tabs.map((t) => (
             <Link
               key={t.id}
-              href={`/panel?vista=${t.id}${sp.mes ? `&mes=${month}` : ""}`}
+              href={`/panel?vista=${t.id}`}
               scroll={false}
               className={cn(
-                "rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition",
-                vista === t.id ? "bg-brand-600 text-white shadow-sm" : "bg-white text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50",
+                "mb-3 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition",
+                vista === t.id ? "bg-brand-600 text-white shadow-sm" : "bg-white text-brand-700 ring-1 ring-brand-300 hover:bg-brand-50",
               )}
             >
               {t.label}
             </Link>
           ))}
-          <Link href="/solicitudes/nueva" className="ml-auto">
-            <Button size="sm">
-              <FilePlus2 className="h-4 w-4" /> Nueva solicitud
-            </Button>
-          </Link>
+          <a
+            href={exportHref}
+            download
+            className="mb-3 ml-auto inline-flex h-9 items-center gap-2 rounded-md bg-emerald-600 px-3.5 text-[13px] font-semibold text-white shadow-sm hover:bg-emerald-700"
+          >
+            <FileSpreadsheet className="h-4 w-4" /> Exportar
+          </a>
         </div>
-        {vista === "citas" ? (
-          stats.upcoming.length === 0 && items.length === 0 ? (
-            <EmptyState icon={<CalendarDays className="h-5 w-5" />} title="Aún no tiene citas" description="Sus citas aparecerán aquí cuando reserve un cupo." />
-          ) : (
-            <UpcomingTable items={[...items].sort((a, b) => b.slotDate.localeCompare(a.slotDate) || b.startTime.localeCompare(a.startTime)).slice(0, 30)} showDate showCompany={false} />
-          )
-        ) : (
-          <RequestsTable items={vista === "borradores" ? requests.filter((r) => r.status === "draft") : requests.filter((r) => r.status !== "draft")} />
-        )}
+        <form method="get" action="/panel" className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-3">
+          <input type="hidden" name="vista" value={vista} />
+          <div className="w-full sm:w-56">
+            <Input name="q" defaultValue={q} maxLength={40} placeholder={isReq ? "N° de solicitud u OC" : "N° de cita, placa o conductor"} icon={<Search className="h-4 w-4" />} />
+          </div>
+          <div className="w-[calc(50%-4px)] sm:w-48">
+            <Select name="estado" defaultValue={sp.estado ?? ""}>
+              <option value="">Estados</option>
+              {isReq
+                ? REQUEST_STATUSES.filter((st) => (vista === "borradores" ? st === "draft" : st !== "draft")).map((st) => (
+                    <option key={st} value={st}>
+                      {REQUEST_STATUS_META[st].label}
+                    </option>
+                  ))
+                : APPOINTMENT_STATUSES.map((st) => (
+                    <option key={st} value={st}>
+                      {STATUS_META[st].label}
+                    </option>
+                  ))}
+            </Select>
+          </div>
+          <Button type="submit" className="w-[calc(50%-4px)] sm:w-auto">
+            <Search className="h-4 w-4" /> Buscar
+          </Button>
+          <ScanQrButton />
+          {filtered && (
+            <Link href={`/panel?vista=${vista}`} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-red-50 px-3 text-[13px] font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-100">
+              <FilterX className="h-4 w-4" /> Limpiar
+            </Link>
+          )}
+        </form>
+        {isReq ? <RequestsTable items={reqRows} /> : <SupplierAppointmentsTable items={apptRows} />}
       </Card>
     </>
   );

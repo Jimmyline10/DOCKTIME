@@ -42,7 +42,7 @@ export async function updateSession(request: NextRequest) {
 
   if (user && (path === "/login" || path === "/registro")) {
     const url = request.nextUrl.clone();
-    url.pathname = "/panel";
+    url.pathname = "/inicio";
     url.search = "";
     return NextResponse.redirect(url);
   }

@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Portal de proveedores de Vega: solicitudes, documentos y citas de entrega.",
     lang: "es-PE",
     dir: "ltr",
-    start_url: "/panel",
+    start_url: "/inicio",
     scope: "/",
     display: "standalone",
     orientation: "any",

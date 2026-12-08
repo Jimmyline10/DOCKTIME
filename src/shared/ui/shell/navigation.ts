@@ -1,6 +1,6 @@
 import type { Role } from "@/modules/auth/domain/user";
 
-export type NavIcon = "requests" | "dashboard" | "calendar" | "list" | "building" | "users" | "settings" | "profile";
+export type NavIcon = "home" | "download" | "requests" | "dashboard" | "calendar" | "list" | "building" | "users" | "settings" | "profile";
 
 export interface NavItem {
   href: string;
@@ -12,7 +12,9 @@ export interface NavItem {
 
 /** Menú declarativo: agregar una opción no requiere modificar componentes (OCP). */
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/panel", label: "Panel principal", icon: "dashboard", roles: ["admin", "operator", "supplier"], section: "operacion" },
+  { href: "/inicio", label: "Inicio", icon: "home", roles: ["supplier"], section: "operacion" },
+  { href: "/panel", label: "Panel principal", icon: "dashboard", roles: ["admin", "operator"], section: "operacion" },
+  { href: "/panel", label: "Portal de citas", icon: "dashboard", roles: ["supplier"], section: "operacion" },
   { href: "/solicitudes", label: "Solicitudes", icon: "requests", roles: ["admin", "operator"], section: "operacion" },
   { href: "/solicitudes", label: "Mis solicitudes", icon: "requests", roles: ["supplier"], section: "operacion" },
   { href: "/agenda", label: "Agenda", icon: "calendar", roles: ["admin", "operator", "supplier"], section: "operacion" },
@@ -21,6 +23,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/proveedores", label: "Proveedores", icon: "building", roles: ["admin", "operator"], section: "administracion" },
   { href: "/usuarios", label: "Usuarios", icon: "users", roles: ["admin"], section: "administracion" },
   { href: "/configuracion", label: "Configuración", icon: "settings", roles: ["admin"], section: "administracion" },
+  { href: "/descargas", label: "Descargas", icon: "download", roles: ["supplier"], section: "cuenta" },
   { href: "/perfil", label: "Mi perfil", icon: "profile", roles: ["admin", "operator", "supplier"], section: "cuenta" },
 ];
 
