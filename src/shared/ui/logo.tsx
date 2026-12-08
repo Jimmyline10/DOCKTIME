@@ -2,12 +2,12 @@ import Image from "next/image";
 import { cn } from "@/shared/lib/utils";
 import vegaLogo from "../../../public/brand/vega-logo.png";
 
-/** Isotipo oficial de Vega (fondo rojo, logotipo blanco). */
+/** Logo oficial de Vega Trapiche (fondo rojo, logotipo blanco). */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <Image
       src={vegaLogo}
-      alt="Vega"
+      alt="Vega Trapiche"
       priority
       sizes="64px"
       className={cn("shrink-0 rounded-lg object-cover shadow-sm", className ?? "h-9 w-9")}

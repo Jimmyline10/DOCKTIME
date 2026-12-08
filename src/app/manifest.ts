@@ -17,9 +17,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#111827",
     categories: ["business", "productivity"],
     icons: [
-      { src: "/pwa/icon/192?v=3", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/pwa/icon/512?v=3", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/pwa/icon/512?v=3&maskable=1", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/brand/icon-192.png?v=4", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/brand/icon-512.png?v=4", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/brand/icon-maskable-512.png?v=4", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     // Capturas para el cuadro de instalación (Chrome / Edge / Android).
     screenshots: [
@@ -27,9 +27,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/pwa-screens/mobile.png", sizes: "540x1170", type: "image/png", form_factor: "narrow", label: "Vega Connect en el teléfono" },
     ],
     shortcuts: [
-      { name: "Agenda", url: "/agenda", icons: [{ src: "/pwa/icon/192?v=3", sizes: "192x192" }] },
-      { name: "Citas", url: "/citas", icons: [{ src: "/pwa/icon/192?v=3", sizes: "192x192" }] },
-      { name: "Portería", url: "/porteria", icons: [{ src: "/pwa/icon/192?v=3", sizes: "192x192" }] },
+      { name: "Agenda", url: "/agenda", icons: [{ src: "/brand/icon-maskable-192.png?v=4", sizes: "192x192", type: "image/png", purpose: "maskable" }] },
+      { name: "Citas", url: "/citas", icons: [{ src: "/brand/icon-maskable-192.png?v=4", sizes: "192x192", type: "image/png", purpose: "maskable" }] },
+      { name: "Portería", url: "/porteria", icons: [{ src: "/brand/icon-maskable-192.png?v=4", sizes: "192x192", type: "image/png", purpose: "maskable" }] },
     ],
   };
 }

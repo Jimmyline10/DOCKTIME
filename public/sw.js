@@ -4,7 +4,7 @@
  * citas desactualizadas). Solo se guarda una página "sin conexión" para cuando
  * no hay internet al navegar.
  */
-const CACHE = "vegaconnect-v3";
+const CACHE = "vegaconnect-v4";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
@@ -40,8 +40,8 @@ self.addEventListener("push", (event) => {
   const title = data.title || "Vega Connect";
   const options = {
     body: data.body || "",
-    icon: "/pwa/icon/192",
-    badge: "/pwa/icon/192",
+    icon: "/brand/icon-192.png",
+    badge: "/brand/icon-192.png",
     tag: data.tag || "vega-connect",
     renotify: true,
     requireInteraction: false,

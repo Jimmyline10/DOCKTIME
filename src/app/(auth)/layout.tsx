@@ -29,7 +29,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
           <div className="relative flex items-center gap-4 px-6 sm:justify-center sm:px-0">
             <div className="flex items-center gap-2.5">
-              <LogoMark className="h-11 w-11 rounded-xl shadow-md" />
+              <LogoMark className="h-14 w-14 rounded-2xl shadow-lg ring-2 ring-white/40 lg:ring-0" />
               <div className="leading-none">
                 <p className="text-xl font-extrabold tracking-tight text-white lg:text-slate-900">
                   Vega <span className="text-brand-300 lg:text-brand-600">Connect</span>
